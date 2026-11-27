@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api import router
 from app.assessment_api import router as assessment_router
+from app.clinical_api import router as clinical_router
 from app.cycles_api import router as cycles_router
 from app.demo_api import router as demo_router
 from app.intake_api import router as intake_router
@@ -31,6 +32,7 @@ app.include_router(router)
 app.include_router(intake_router)
 app.include_router(manual_observations_router)
 app.include_router(assessment_router)
+app.include_router(clinical_router)
 app.include_router(cycles_router)
 app.include_router(research_router)
 app.include_router(staff_admin_router)

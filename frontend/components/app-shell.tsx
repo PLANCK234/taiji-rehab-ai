@@ -12,7 +12,8 @@ export default function AppShell({ user, wide = false, children }: { user: Curre
     <header className="shell-header">
       <div className="shell-bar" style={wide ? { maxWidth: 1380 } : undefined}>
         <Link href="/workspace" className="brand"><TaijiMark size={30} /><span>太极康复研究平台<small>TAIJI REHAB RESEARCH</small></span></Link>
-        <nav className="shell-nav" aria-label="主导航"><Link href="/workspace">研究工作台</Link></nav>
+        <nav className="shell-nav" aria-label="主导航"><Link href="/workspace">研究工作台</Link>
+          {["clinician", "clinical_approver", "research_assistant"].includes(user.role) && <Link href="/clinical">临床AI工作台</Link>}</nav>
         <div className="shell-user">
           <span className="user-chip" title={user.email}>
             <span className="avatar" aria-hidden="true">{initial}</span>

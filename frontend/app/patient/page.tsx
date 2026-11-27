@@ -1,6 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "../../lib/auth";
+import { apiGet } from "../../lib/api";
+import type { PatientClinicalPlan } from "../../lib/clinical";
+import ClinicalPlanCard from "../../components/clinical-plan-card";
 import { FeedbackLeaveGuard, PatientLogoutButton, UnsavedFeedbackNotice } from "./feedback-leave-guard";
 import { getPatientReports } from "../../lib/patient-reports";
 import { roleLabel } from "../../lib/role-label";
@@ -19,7 +22,9 @@ export default async function PatientPage() {
   if (user.role !== "patient") redirect("/workspace");
   const homeResult = await readPatientHome(cookieHeader);
   if (homeResult.kind === "session_expired") redirect("/login");
-  const reports = homeResult.kind === "ready" ? await getPatientReports(cookieHeader) : null;
+  const [reports, clinicalPlan] = homeResult.kind === "ready" ? await Promise.all([
+    getPatientReports(cookieHeader), apiGet<PatientClinicalPlan>("/patient/clinical-plan", cookieHeader),
+  ]) : [null, null];
   const localVideos = homeResult.kind === "ready" ? await localTeachingVideos() : [];
 
   return <FeedbackLeaveGuard key={user.id}><main className={styles.page}>
@@ -33,6 +38,7 @@ export default async function PatientPage() {
         initialReports={reports} publicationVersion={homeResult.home.publication?.version}
         cameraEnabled={process.env.POSE_PROTOTYPE_ENABLED === "true"} learning={<section aria-labelledby="patient-plan-heading">
         <h2 id="patient-plan-heading">训练计划与视频</h2>
+        <ClinicalPlanCard value={clinicalPlan} />
         {homeResult.home.publication ? <>
           <p role="status">合成流程测试版本 {homeResult.home.publication.version} · 不可作为训练指导</p>
           <p>当前卡片：{homeResult.home.publication.card_title}</p>
@@ -45,7 +51,7 @@ export default async function PatientPage() {
             <strong>视频待添加</strong>
             <span>当前卡片暂无可播放视频。</span>
           </div></div>
-        </> : <p>目前没有经医护确认并发布给此账号的计划或视频。</p>}
+        </> : clinicalPlan?.plan ? null : <p>目前没有经医护确认并发布给此账号的计划或视频。</p>}
         <p className="note">研究工作台中的 DEMO_ONLY 内容不会自动成为患者训练指导。</p>
       </section>} />
     </> : homeResult.kind === "binding_unavailable" ? (

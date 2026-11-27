@@ -113,6 +113,71 @@ class SppbReview(Base):
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class ClinicalPolicy(Base):
+    __tablename__ = "clinical_policies"
+    __table_args__ = (UniqueConstraint("study_id", "revision_no"),
+                      CheckConstraint("revision_no > 0", name="ck_clinical_policy_revision"))
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    revision_no: Mapped[int] = mapped_column()
+    config: Mapped[dict] = mapped_column(JSON)
+    reason: Mapped[str] = mapped_column(String(1000))
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalExperiment(Base):
+    __tablename__ = "clinical_experiments"
+    __table_args__ = (CheckConstraint("kind IN ('model','evaluation')",
+                                      name="ck_clinical_experiment_kind"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    input_data: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalDecision(Base):
+    __tablename__ = "clinical_decisions"
+    __table_args__ = (Index("ix_clinical_decision_participant", "participant_id", "created_at"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    participant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("participants.id"))
+    policy_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("clinical_policies.id"))
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_decisions.id"))
+    input_data: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalChange(Base):
+    __tablename__ = "clinical_changes"
+    __table_args__ = (
+        UniqueConstraint("study_id", "revision_no"),
+        CheckConstraint("revision_no > 0", name="ck_clinical_change_revision"),
+        CheckConstraint("operation IN ('activate','publish','withdraw')",
+                        name="ck_clinical_change_operation"),
+        CheckConstraint("(CASE WHEN policy_id IS NULL THEN 0 ELSE 1 END + "
+                        "CASE WHEN decision_id IS NULL THEN 0 ELSE 1 END + "
+                        "CASE WHEN experiment_id IS NULL THEN 0 ELSE 1 END) = 1",
+                        name="ck_clinical_change_target"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    revision_no: Mapped[int] = mapped_column()
+    operation: Mapped[str] = mapped_column(String(20))
+    policy_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_policies.id"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_decisions.id"))
+    experiment_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("clinical_experiments.id"),
+    )
+    reason: Mapped[str] = mapped_column(String(1000))
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (

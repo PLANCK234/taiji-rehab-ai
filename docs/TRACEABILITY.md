@@ -316,3 +316,14 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 - 实现：患者 `task-feedback.tsx` / `journey.tsx` / `report-form.tsx`，复用 `pose-camera.tsx`。
 - 测试：`task-feedback.test.tsx`、`report-form.test.tsx`、`feedback-leave-guard.test.tsx` 与实际 `e2e/patient.real.ts`；[合并证据](testing/PR9-MAIN-INTEGRATION.md)。
 - 原个人 DEMO-V2-38/39/40/41 改记44/45/46/47；证据文件名保留。团队38～41保持原义。
+
+## 临床 AI 68～71 工程追踪（2026-11-26）
+
+| Task / 验收 | 实现 | 证据 |
+|---|---|---|
+| 68 / AT-CLIN-01 | clinical_schemas、clinical_policies/changes、0025、/clinical专家编辑 | backend/tests/test_clinical_ai.py、test_clinical_postgres.py、clinical-client.test.tsx |
+| 69 / AT-CLIN-02 | clinical_engine/clinical_api、源评分/约束决策/人工覆盖、patient clinical-plan card | 后端专项、clinical-plan-card.test.tsx、clinical.real.ts |
+| 70 / AT-CLIN-03 | fit_regression/predict、冻结DB快照、ml.clinical_train、影子/排序 | 可复现/泄漏/时窗/CLI与四对象浏览器 |
+| 71 / AT-CLIN-04 | 独立等级/计时/方案evaluation、发布/撤回/摘要 | 未知/单位/分母/真实指标测试与真实浏览器 |
+
+契约：[工作台](product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](decisions/0029-clinical-ai-workbench.md)；执行结果统一记录于[验证](testing/CLINICAL_AI_VALIDATION.md)。共享库、真实视频、人体识别精度和临床疗效不包含在软件工程验收中。

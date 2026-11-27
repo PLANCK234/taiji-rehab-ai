@@ -2,9 +2,9 @@
 
 > 本文件只记录**当前**状态。旧的逐任务验证日志：AI 姿态分支见 [STATUS_HISTORY](archive/STATUS_HISTORY.md)，团队主分支见 [STATUS_HISTORY_MAIN](archive/STATUS_HISTORY_MAIN.md)。
 
-更新：2026-11-26 · PR #10 已合并 main `5ea8c44`；分支 `feat/sppb-measure-v1` · 迁移头 `0024_sppb_measurements`（只在隔离测试库应用）
+更新：2026-11-26 · PR #10 已合并 main `5ea8c44`；分支 `feat/sppb-measure-v1` · 迁移头 `0025_clinical_ai`（只在隔离测试库应用）
 
-本轮67 DONE：已记录[伦理批件CKLL-20260904与用户授权](evidence/CKLL-20260904.md)，将临床分级、剂量/禁忌、AI自动方案及准确率模块列为已授权待开发；固定seed初始化、专家调参和训练结局回归见[计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md)。本轮文档/公开副本已做页内容/哈希/视觉、143任务ID/链接及diff检查，见[验收](testing/CLINICAL_SCOPE_VALIDATION.md)；无API/数据库/运行开关或临床数值变更。
+本轮68～71 IN_PROGRESS：已实现专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，具体操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)。最终联测进行中，[验证记录](testing/CLINICAL_AI_VALIDATION.md)随检查结果更新，当前不标DONE。
 
 DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人工指定起点、修正/重测并保留独立版本；含数据库持久化、分页、失败重试和冲突恢复。[接口证据](testing/SPPB_SERVICE_VALIDATION.md) / [网页证据](testing/SPPB_UI_VALIDATION.md)。[PR #11](https://github.com/PLANCK234/taiji-rehab-ai/pull/11)现已含67范围更新并转为可审核，尚未合并；新提交CI不以旧基线代替。现有运行没有量表分或评估草稿副作用。
 
@@ -26,7 +26,7 @@ DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人
 | 本地视频姿态实验室 | 开关启用 | `POSE_PROTOTYPE_ENABLED=true` 时出现；坐站计时对照（团队主分支） |
 | 微信小程序 | 准备中 | 设计令牌与页面映射见 [设计系统](product/DESIGN_SYSTEM.md)、[小程序方案](product/MINIPROGRAM_PLAN.md) |
 
-## 应用最近验证基线（2026-11-26，本地；本轮文档任务未重跑）
+## 应用最近验证基线（2026-11-26，本地；新模块最终联测见上方记录）
 
 - 后端Ruff通过，pytest **125 passed / 8 opt-in skipped**；OpenAPI快照已生成。
 - 隔离PostgreSQL迁移0001→0024升/check/空库降/升、带旧数据升级及拒绝破坏性回退；PG测试 **9 passed**，含真实并发201/409。
@@ -37,7 +37,7 @@ DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人
 ## 未完成 / 阻断
 
 - **临床**：S3-01已解除旧笼统审批阻断，改为待实施；68–71开发参数/剂量禁忌、AI自动方案、回归和评测。具体规则及数值版本由后续专家调参落地，既有Demo语义保留。
-- **AI**：SPPB自动评分、阶段/动作分和AI方案尚未实现；识别率/结局评测模块已授权开发，当前没有人体精度或疗效实测数字；实体手机/遮挡/辅具场景未测。
+- **AI**：SPPB分项自动评分尚未实现；阶段/动作质量与AI方案已实现配置框架；识别率/结局评测模块已授权开发，当前没有人体精度或疗效实测数字；实体手机/遮挡/辅具场景未测。
 - **真实数据**：研究伦理批件已登记；现有运行仍合成，Research配置未改。平台真实接入、留存/存储/部署及逐对象同意记录按具体协议与工程输入继续落实，不再称“无伦理依据”。
 - **小程序**：尚未建工程；需要先加 token 鉴权（见方案文档）。
 

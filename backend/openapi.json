@@ -385,6 +385,64 @@
         "title": "AssignmentChange",
         "type": "object"
       },
+      "Band": {
+        "additionalProperties": false,
+        "properties": {
+          "grade": {
+            "enum": [
+              "I",
+              "II",
+              "III",
+              "IV"
+            ],
+            "title": "Grade",
+            "type": "string"
+          },
+          "lower": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "stage": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          }
+        },
+        "required": [
+          "grade"
+        ],
+        "title": "Band",
+        "type": "object"
+      },
       "CardOptionView": {
         "properties": {
           "code": {
@@ -406,6 +464,74 @@
           "message"
         ],
         "title": "CardOptionView",
+        "type": "object"
+      },
+      "ChangeWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "experiment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiment Id"
+          },
+          "operation": {
+            "enum": [
+              "activate",
+              "withdraw",
+              "publish"
+            ],
+            "title": "Operation",
+            "type": "string"
+          },
+          "policy_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Id"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "operation",
+          "reason"
+        ],
+        "title": "ChangeWrite",
         "type": "object"
       },
       "ConsentCreate": {
@@ -634,6 +760,81 @@
           "label"
         ],
         "title": "CycleWrite",
+        "type": "object"
+      },
+      "DecisionWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Revision Id"
+          },
+          "experiment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiment Id"
+          },
+          "flags": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxProperties": 40,
+            "title": "Flags",
+            "type": "object"
+          },
+          "model_mode": {
+            "default": "shadow",
+            "enum": [
+              "shadow",
+              "rank"
+            ],
+            "title": "Model Mode",
+            "type": "string"
+          },
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "pose_analysis_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pose Analysis Id"
+          }
+        },
+        "required": [
+          "policy_id"
+        ],
+        "title": "DecisionWrite",
         "type": "object"
       },
       "DemoActionView": {
@@ -1349,6 +1550,102 @@
         "title": "DemoStep",
         "type": "object"
       },
+      "Dose": {
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "unit": {
+            "enum": [
+              "minutes",
+              "seconds",
+              "degrees",
+              "degrees_per_second",
+              "repetitions",
+              "per_week"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "unit"
+        ],
+        "title": "Dose",
+        "type": "object"
+      },
+      "EvaluateWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Reference"
+            },
+            "maxItems": 300,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          },
+          "reference_method": {
+            "enum": [
+              "independent_stopwatch",
+              "independent_expert_annotation"
+            ],
+            "title": "Reference Method",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "reference_method",
+          "items"
+        ],
+        "title": "EvaluateWrite",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1637,6 +1934,83 @@
           "expected_revision"
         ],
         "title": "ObservationWrite",
+        "type": "object"
+      },
+      "OutcomePair": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_revision_id": {
+            "format": "uuid",
+            "title": "Baseline Revision Id",
+            "type": "string"
+          },
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "followup_revision_id": {
+            "format": "uuid",
+            "title": "Followup Revision Id",
+            "type": "string"
+          },
+          "training_session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Training Session Id"
+          }
+        },
+        "required": [
+          "baseline_revision_id",
+          "followup_revision_id"
+        ],
+        "title": "OutcomePair",
+        "type": "object"
+      },
+      "OverrideWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "doses": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 12,
+            "title": "Doses",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "template_code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Template Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_code",
+          "doses",
+          "reason"
+        ],
+        "title": "OverrideWrite",
         "type": "object"
       },
       "ParticipantCreate": {
@@ -1966,6 +2340,193 @@
           "discomfort_state"
         ],
         "title": "PatientReportWrite",
+        "type": "object"
+      },
+      "PlanTemplate": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Actions",
+            "type": "array"
+          },
+          "code": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Code",
+            "type": "string"
+          },
+          "doses": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Dose"
+            },
+            "maxProperties": 12,
+            "title": "Doses",
+            "type": "object"
+          },
+          "exclusion_flags": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Exclusion Flags",
+            "type": "array"
+          },
+          "grades": {
+            "items": {
+              "enum": [
+                "I",
+                "II",
+                "III",
+                "IV"
+              ],
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Grades",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "grades",
+          "actions",
+          "doses"
+        ],
+        "title": "PlanTemplate",
+        "type": "object"
+      },
+      "PolicyConfig": {
+        "additionalProperties": false,
+        "properties": {
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/Band"
+            },
+            "maxItems": 4,
+            "title": "Bands",
+            "type": "array"
+          },
+          "mode": {
+            "default": "staff_confirmation",
+            "enum": [
+              "automatic",
+              "staff_confirmation"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "origin": {
+            "default": "EXPERT_CONFIGURED",
+            "enum": [
+              "SIMULATION",
+              "EXPERT_CONFIGURED"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "pose_intercept": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pose Intercept"
+          },
+          "pose_terms": {
+            "items": {
+              "$ref": "#/components/schemas/PoseTerm"
+            },
+            "maxItems": 12,
+            "title": "Pose Terms",
+            "type": "array"
+          },
+          "score_type": {
+            "default": "sppb_total",
+            "enum": [
+              "sppb_total",
+              "taiji_quality"
+            ],
+            "title": "Score Type",
+            "type": "string"
+          },
+          "seed": {
+            "default": 42,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "source_reference": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Source Reference",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTemplate"
+            },
+            "maxItems": 30,
+            "title": "Templates",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "source_reference"
+        ],
+        "title": "PolicyConfig",
+        "type": "object"
+      },
+      "PolicyWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/PolicyConfig"
+          },
+          "expected_revision": {
+            "minimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_revision",
+          "config",
+          "reason"
+        ],
+        "title": "PolicyWrite",
         "type": "object"
       },
       "PoseAnalysisView": {
@@ -2412,6 +2973,44 @@
         "title": "PoseReviewView",
         "type": "object"
       },
+      "PoseTerm": {
+        "additionalProperties": false,
+        "properties": {
+          "joint": {
+            "enum": [
+              "left_elbow",
+              "right_elbow",
+              "left_shoulder",
+              "right_shoulder",
+              "left_knee",
+              "right_knee"
+            ],
+            "title": "Joint",
+            "type": "string"
+          },
+          "metric": {
+            "enum": [
+              "median_deg",
+              "range_p05_p95_deg"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "weight": {
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "joint",
+          "metric",
+          "weight"
+        ],
+        "title": "PoseTerm",
+        "type": "object"
+      },
       "PublicationAction": {
         "properties": {
           "code": {
@@ -2582,6 +3181,138 @@
           "synthetic_only_acknowledged"
         ],
         "title": "PublicationWrite",
+        "type": "object"
+      },
+      "Reference": {
+        "additionalProperties": false,
+        "properties": {
+          "decision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Id"
+          },
+          "doses": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ReferenceDose"
+                },
+                "maxProperties": 12,
+                "minProperties": 1,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doses"
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "I",
+                  "II",
+                  "III",
+                  "IV"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "measurement_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Id"
+          },
+          "scenario": {
+            "default": "unknown",
+            "enum": [
+              "front",
+              "side",
+              "seated",
+              "assisted",
+              "occluded",
+              "unknown"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "template_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Code"
+          }
+        },
+        "title": "Reference",
+        "type": "object"
+      },
+      "ReferenceDose": {
+        "additionalProperties": false,
+        "properties": {
+          "unit": {
+            "enum": [
+              "minutes",
+              "seconds",
+              "degrees",
+              "degrees_per_second",
+              "repetitions",
+              "per_week"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "unit",
+          "value"
+        ],
+        "title": "ReferenceDose",
         "type": "object"
       },
       "ReportReviewView": {
@@ -3337,6 +4068,62 @@
           "code"
         ],
         "title": "StudyView",
+        "type": "object"
+      },
+      "TrainWrite": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "default": 0.1,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000.0,
+            "title": "Alpha",
+            "type": "number"
+          },
+          "horizon_days": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 36500.0,
+            "title": "Horizon Days",
+            "type": "number"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomePair"
+            },
+            "maxItems": 300,
+            "minItems": 3,
+            "title": "Pairs",
+            "type": "array"
+          },
+          "seed": {
+            "default": 42,
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "split": {
+            "default": "grouped",
+            "enum": [
+              "grouped",
+              "grouped_temporal"
+            ],
+            "title": "Split",
+            "type": "string"
+          },
+          "tolerance_days": {
+            "default": 0,
+            "maximum": 36500.0,
+            "minimum": 0.0,
+            "title": "Tolerance Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "pairs",
+          "horizon_days"
+        ],
+        "title": "TrainWrite",
         "type": "object"
       },
       "TrainingFeedbackView": {
@@ -4581,6 +5368,112 @@
         "summary": "Me"
       }
     },
+    "/api/v1/clinical-decisions/{decision_id}/overrides": {
+      "post": {
+        "operationId": "override_api_v1_clinical_decisions__decision_id__overrides_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Override Api V1 Clinical Decisions  Decision Id  Overrides Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Override"
+      }
+    },
+    "/api/v1/clinical-experiments/{experiment_id}": {
+      "get": {
+        "operationId": "experiment_detail_api_v1_clinical_experiments__experiment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "experiment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Experiment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Experiment Detail Api V1 Clinical Experiments  Experiment Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Experiment Detail"
+      }
+    },
     "/api/v1/cycles/{cycle_id}/visits": {
       "post": {
         "operationId": "create_visit_api_v1_cycles__cycle_id__visits_post",
@@ -5151,6 +6044,110 @@
           }
         },
         "summary": "List Assessments"
+      }
+    },
+    "/api/v1/participants/{participant_id}/clinical-decisions": {
+      "get": {
+        "operationId": "decisions_api_v1_participants__participant_id__clinical_decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "participant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Decisions Api V1 Participants  Participant Id  Clinical Decisions Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decisions"
+      },
+      "post": {
+        "operationId": "create_decision_api_v1_participants__participant_id__clinical_decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "participant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Decision Api V1 Participants  Participant Id  Clinical Decisions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Decision"
       }
     },
     "/api/v1/participants/{participant_id}/consents": {
@@ -6838,6 +7835,26 @@
         "summary": "Get Training Timeline"
       }
     },
+    "/api/v1/patient/clinical-plan": {
+      "get": {
+        "operationId": "patient_plan_api_v1_patient_clinical_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Patient Plan Api V1 Patient Clinical Plan Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Patient Plan"
+      }
+    },
     "/api/v1/patient/me": {
       "get": {
         "operationId": "patient_home_api_v1_patient_me_get",
@@ -7214,6 +8231,346 @@
           }
         },
         "summary": "Studies"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-ai": {
+      "get": {
+        "operationId": "workspace_api_v1_studies__study_id__clinical_ai_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Workspace Api V1 Studies  Study Id  Clinical Ai Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Workspace"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-changes": {
+      "post": {
+        "operationId": "change_api_v1_studies__study_id__clinical_changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Change Api V1 Studies  Study Id  Clinical Changes Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Change"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-evaluations": {
+      "post": {
+        "operationId": "evaluate_api_v1_studies__study_id__clinical_evaluations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Evaluate Api V1 Studies  Study Id  Clinical Evaluations Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evaluate"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-models": {
+      "post": {
+        "operationId": "train_api_v1_studies__study_id__clinical_models_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Train Api V1 Studies  Study Id  Clinical Models Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Train"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-performance": {
+      "get": {
+        "operationId": "performance_api_v1_studies__study_id__clinical_performance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Performance Api V1 Studies  Study Id  Clinical Performance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Performance"
+      }
+    },
+    "/api/v1/studies/{study_id}/clinical-policies": {
+      "post": {
+        "operationId": "create_policy_api_v1_studies__study_id__clinical_policies_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "study_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Study Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 16,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyWrite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Policy Api V1 Studies  Study Id  Clinical Policies Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Policy"
       }
     },
     "/api/v1/training-sessions/{session_id}": {

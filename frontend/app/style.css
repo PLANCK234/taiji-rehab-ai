@@ -420,6 +420,14 @@ main > section:not([class]) + section:not([class]) { margin-top: 18px; }
 .sppb-panel .button-row { flex-wrap: wrap; }
 .sppb-panel button { min-height: 44px; }
 .sppb-panel .check { min-height: 44px; align-items: center; }
+.clinical-workspace, .clinical-artifact, .clinical-patient-plan { min-width: 0; overflow-wrap: anywhere; }
+.clinical-workspace fieldset { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); margin-block: 14px; }
+.clinical-workspace pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; max-height: 420px; overflow: auto; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.clinical-workspace textarea { min-height: 100px; font-family: ui-monospace, monospace; }
+.clinical-workspace button { min-height: 44px; }
+.clinical-workspace .button-row { flex-wrap: wrap; }
+.clinical-artifact { padding-block: 18px; border-bottom: 1px solid var(--line); }
+.clinical-patient-plan { border: 1px solid var(--line); padding: 16px; border-radius: var(--radius); margin-block: 16px; }
 .sppb-detail { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 18px; }
 .sppb-reviews li { padding-block: 8px; }
 .pose-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }

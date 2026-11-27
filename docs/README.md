@@ -29,3 +29,5 @@
 | 归档 | [状态历史](archive/STATUS_HISTORY.md) / [S6-01 验收](archive/testing/S6-01-VERIFICATION.md) | 旧的逐任务验证日志，仅供追溯 |
 
 **更新要求**：每次涉及公开行为/数据变更同步改 PRD、API、数据字典、验收与追踪；规则优化改模型文档与研究标签定义。所有文档均为实施设计草案，未代表获批医学方案。
+
+临床 AI 已实施入口及算法：[工作台操作](product/CLINICAL_AI_WORKBENCH.md) / [68～71工程验收](testing/CLINICAL_AI_VALIDATION.md)。
