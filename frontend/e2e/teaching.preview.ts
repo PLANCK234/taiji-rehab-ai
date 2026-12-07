@@ -13,6 +13,14 @@ test("local teaching assets require login, play, seek and pause without training
   page.on("request", (request) => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
   const options = page.getByRole("navigation", { name: "教学视频素材列表" }).getByRole("button");
   await expect(options).toHaveCount(13);
+  // Use the real media ended event to verify same-page advancement without camera permission.
+  await expect.poll(() => player.locator("video").evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(1);
+  await player.locator("video").evaluate(async (v: HTMLVideoElement) => { v.muted = true; v.currentTime = v.duration - 0.3; await v.play(); });
+  await expect(page.getByRole("button", { name: "2. 准备", exact: true })).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("heading", { name: "准备 · 摄像头与环境", exact: true })).toBeFocused();
+  await expect(page.getByText("摄像头尚未打开", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "1. 学习", exact: true }).click();
+  await page.getByLabel("教学播放结束后自动进入准备").uncheck();
   await expect(player.getByRole("button", { name: "← 上一段", exact: true })).toBeDisabled();
   await expect(player.getByText("当前第 1 段，共 13 段 · 原片时长 0:10", { exact: true })).toBeVisible();
   await player.getByLabel("播放速度").selectOption("0.75");

@@ -1,5 +1,9 @@
 # 实施状态
 
+## 2026-12-08 患者端开发
+
+DEMO-V2-72 DONE：个人分支实现教学跳过及当前片段结束进入准备（可关闭），不自动开摄像头/开始训练，草稿及离开保护保留。lint/typecheck/146测试和生产构建通过，20项隔离浏览器及1项真实13片媒体专项通过，3001仅更新前端；见[证据](testing/PATIENT-CONTINUOUS-FLOW.md)。无后端或数据库更改。下方为团队此前状态，临床AI授权继续有效。
+
 > 本文件只记录**当前**状态。旧的逐任务验证日志：AI 姿态分支见 [STATUS_HISTORY](archive/STATUS_HISTORY.md)，团队主分支见 [STATUS_HISTORY_MAIN](archive/STATUS_HISTORY_MAIN.md)。
 
 更新：2026-11-26 · PR #10 已合并 main `5ea8c44`；分支 `feat/sppb-measure-v1` · 迁移头 `0024_sppb_measurements`（只在隔离测试库应用）

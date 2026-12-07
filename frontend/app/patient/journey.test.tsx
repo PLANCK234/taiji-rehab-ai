@@ -8,7 +8,7 @@ import { postIntake } from "../../lib/intake";
 
 vi.mock("../../lib/intake", () => ({ postIntake: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.clearAllMocks(); });
 
 function setup() {
   return render(<PatientJourney learning={<section><h3>训练计划与视频</h3><p>视频待添加</p></section>}
@@ -53,4 +53,46 @@ it("requires user action to open the camera and keeps training unavailable", () 
   expect((screen.getByRole("button", { name: "开始训练（待接入）" }) as HTMLButtonElement).disabled).toBe(true);
   expect(screen.getByRole("heading", { name: "训练尚未开始" })).toBeTruthy();
   expect(postIntake).not.toHaveBeenCalled();
+});
+
+const teaching = [{ id: "teaching-01", title: "起势", duration_seconds: 10 }];
+function withTeaching() {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  return render(<PatientJourney localVideos={teaching} learning={<p>任务内容</p>}
+    feedback={<PatientReportForm initialReports={[]} />} />);
+}
+it("skips unavailable teaching without opening the camera or writing training", () => {
+  const camera = vi.fn();
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: camera } });
+  setup();
+  fireEvent.click(screen.getByRole("button", { name: "跳过教学，进入准备 →" }));
+  expect(screen.getByRole("heading", { name: "准备 · 摄像头与环境" })).toBe(document.activeElement);
+  expect(camera).not.toHaveBeenCalled(); expect(postIntake).not.toHaveBeenCalled();
+});
+it("advances on the selected clip end while preserving a separate unsaved feedback draft", () => {
+  withTeaching();
+  fireEvent.click(screen.getByRole("button", { name: "4. 反馈" }));
+  fireEvent.change(screen.getByLabelText("发生时间（北京时间）"), { target: { value: "2026-12-08T10:00" } });
+  fireEvent.click(screen.getByRole("button", { name: "1. 学习" }));
+  fireEvent.ended(screen.getByLabelText("起势教学视频"));
+  expect(screen.getByRole("heading", { name: "准备 · 摄像头与环境" })).toBe(document.activeElement);
+  expect(screen.getByText("摄像头尚未打开")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "4. 反馈" }));
+  expect((screen.getByLabelText("发生时间（北京时间）") as HTMLInputElement).value).toBe("2026-12-08T10:00");
+  expect(postIntake).not.toHaveBeenCalled();
+});
+it("lets the patient disable automatic advancement and still skip manually", () => {
+  withTeaching();
+  fireEvent.click(screen.getByLabelText("教学播放结束后自动进入准备"));
+  fireEvent.ended(screen.getByLabelText("起势教学视频"));
+  expect(screen.getByRole("button", { name: "1. 学习" }).getAttribute("aria-current")).toBe("step");
+  fireEvent.click(screen.getByRole("button", { name: "跳过教学，进入准备 →" }));
+  expect(screen.getByRole("button", { name: "2. 准备" }).getAttribute("aria-current")).toBe("step");
+});
+it("ignores late video end events on another step and after a load failure", () => {
+  withTeaching(); const video = screen.getByLabelText("起势教学视频");
+  fireEvent.error(video);fireEvent.ended(video);
+  expect(screen.getByRole("button", { name: "1. 学习" }).getAttribute("aria-current")).toBe("step");
+  fireEvent.click(screen.getByRole("button", { name: "4. 反馈" }));fireEvent.ended(video);
+  expect(screen.getByRole("button", { name: "4. 反馈" }).getAttribute("aria-current")).toBe("step");
 });

@@ -82,3 +82,12 @@ it("replays from zero only after the user requests it", async () => {
   expect(video.currentTime).toBe(0);
   expect(play).toHaveBeenCalledOnce();
 });
+
+it("does not advance while the document is hidden", () => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const ended = vi.fn();
+  render(<TeachingPlayer videos={videos} active onEnded={ended} />);
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  fireEvent.ended(screen.getByLabelText("起势教学视频"));
+  expect(ended).not.toHaveBeenCalled();
+});

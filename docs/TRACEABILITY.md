@@ -316,3 +316,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 - 实现：患者 `task-feedback.tsx` / `journey.tsx` / `report-form.tsx`，复用 `pose-camera.tsx`。
 - 测试：`task-feedback.test.tsx`、`report-form.test.tsx`、`feedback-leave-guard.test.tsx` 与实际 `e2e/patient.real.ts`；[合并证据](testing/PR9-MAIN-INTEGRATION.md)。
 - 原个人 DEMO-V2-38/39/40/41 改记44/45/46/47；证据文件名保留。团队38～41保持原义。
+
+## 2026-12-08 DEMO-V2-72 / AT-PAT-10
+
+`frontend/app/patient/journey.tsx` / `teaching-player.tsx`：跳过与当前片段结束衔接、可关闭、草稿/摄像头边界；组件与播放器测试覆盖失败/后台/其他步骤；`e2e/journey.real.ts`覆盖无视频跳过、320/390视口和草稿；`e2e/teaching.preview.ts`覆盖真实媒体ended、13片读取与权限。完整结果见[验证记录](testing/PATIENT-CONTINUOUS-FLOW.md)。

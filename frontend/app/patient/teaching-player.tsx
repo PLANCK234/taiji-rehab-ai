@@ -9,7 +9,7 @@ function durationText(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
-export default function TeachingPlayer({ videos, active }: { videos: LocalTeachingVideo[]; active: boolean }) {
+export default function TeachingPlayer({ videos, active, onEnded }: { videos: LocalTeachingVideo[]; active: boolean; onEnded?: () => void }) {
   const [selected, setSelected] = useState(videos[0]?.id);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -63,6 +63,7 @@ export default function TeachingPlayer({ videos, active }: { videos: LocalTeachi
           src={`/api/local-teaching/${video.id}.mp4`}
           onLoadedMetadata={(event) => { event.currentTarget.defaultPlaybackRate = speed; event.currentTarget.playbackRate = speed; }}
           onRateChange={(event) => { const rate = event.currentTarget.playbackRate; if (Number.isFinite(rate) && rate > 0) setSpeed(rate); }}
+          onEnded={() => { if (active && !document.hidden && !error) onEnded?.(); }}
           onError={() => setError("视频暂时无法读取，请重试或重新登录。")} />
         <div className={styles.controls}>
           <label>播放速度<select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
