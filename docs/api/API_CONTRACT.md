@@ -228,3 +228,5 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 ## 2026-12-08 任务试播关联与后续AI提案
 
 DEMO-V2-77只使用现有患者任务actions快照筛选本机试播；不改变video_status，不新增API或数据字段。DEMO-V2-78的[结果接入材料](../product/PATIENT-AI-INTEGRATION.md)为待确认提案，不能当作已可调用端点；现有pose_summary仍只接受三个计数。
+
+2026-12-08：79～83无API／数据库字段变化；模型加载超时与网络连通提示仅客户端恢复行为。现有反馈CSRF、幂等、作用域及计数约束不变；双端只读验收不新增复核记录。

@@ -358,3 +358,5 @@ AT-PAT-19 / DEMO-V2-80：use-preparation-framing超时／重试／迟到释放�
 AT-PAT-20 / DEMO-V2-81：NetworkNotice及report-form离线／在线同键手动重试；浏览器覆盖写入前／后两种传输失败。见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
 
 AT-PAT-21 / DEMO-V2-82：patient-readback.preview.ts核对当前合成反馈双端API及界面、患者403，业务写入0；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+2026-12-08：DEMO-V2-83使用用户在本聊天2026-12-08明确确认的09／11映射，teaching-action-links.test.ts覆盖同名任务与反序素材；不变更正式视频审核。
