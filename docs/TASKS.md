@@ -12,10 +12,12 @@
 | DEMO-V2-65 | AI评估页坐站测量及人工复核面板 | DEMO-V2-64 | DONE | AT-AI-MEASURE-03：已有骨架测量、人工起点、独立人工结果/历史、失败恢复、409和分页；前端lint/typecheck、141项测试、生产构建、全套真实浏览器25项通过；1366/390截图亲检、无溢出、按钮≥44px。见[证据](testing/SPPB_UI_VALIDATION.md)；无临床计分 |
 | DEMO-V2-66 | 可选worldLandmarks及3D角度对照 | 当前MediaPipe Worker/既有2D版本与验证链 | NOT_STARTED | 扩展带版本的可选33点世界坐标输入并向后兼容；保留旧2D报告及缺失语义；仅3D角度对照，不推断地面距离或医学分；已知旋转/缺失单测与真实模型浏览器验证，必要时新增迁移，不改0024历史 |
 | DEMO-V2-67 | 伦理证据、临床开发范围及回归优化待开发计划 | 用户本轮授权及CKLL-20260904 | DONE | AT-CLIN-DOC-01：1页批件及公开副本视觉/哈希核对；开发授权/参数来源/实测表现分开；解除旧笼统阻断，新增68–71；交接143 Task IDs/链接及diff检查通过。见[验收](testing/CLINICAL_SCOPE_VALIDATION.md)；本轮无应用代码/数据库改动，更新进入PR #11 |
-| DEMO-V2-68 | 临床分级/剂量/禁忌参数注册与专家调参 | 67开发授权 | IN_PROGRESS | 0025/clinical_schemas/API/engine、专家工作台；参数来源/seed/缺值/版本/启用/撤回；AT-CLIN-01，后端/PG/前端/浏览器验收 |
-| DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | IN_PROGRESS | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收 |
-| DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | IN_PROGRESS | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证 |
-| DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | IN_PROGRESS | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收 |
+| DEMO-V2-68 | 临床分级/剂量/禁忌参数注册与专家调参 | 67开发授权 | DONE | 0025/clinical_schemas/API/engine、专家工作台；参数来源/seed/缺值/版本/启用/撤回；AT-CLIN-01，后端/PG/前端/浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | DONE | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | DONE | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | DONE | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-84 | 缺口审计与加固（clinical幂等回放、performance N+1、未知≠0引用、未测端点、HANDOFF门禁） | 68～71 | DONE | clinical_api/demo_api/lib/clinical、test_gap_audit_hardening；145/9skip、152前端；见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-85 | 合并origin/main（PR #12，72～83）并在合并后HEAD重跑CI | 84；集成者授权 | NOT_STARTED | 需处理两侧TASKS/STATUS/HANDOFF冲突及mobile gateway CI步骤；本轮不合并 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。

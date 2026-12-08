@@ -51,6 +51,7 @@ from app.patient_reports_api import own_participant
 
 router = APIRouter(prefix="/api/v1")
 EXPERTS = {"clinician", "clinical_approver"}
+PERFORMANCE_LIMIT = 100  # newest published reports; matches the workspace list caps
 
 
 def study_scope(db, auth, study_id, *, write=False, expert=False):
@@ -174,6 +175,18 @@ def view(row, *, private=False):
     return fields
 
 
+def replay(db, model, record_id):
+    """Return the stored result of an idempotent retry.
+
+    An authorization denial deep inside a write commits its audit row, and with it the
+    already-reserved receipt. Such a key points at no resource; never answer it with a 500.
+    """
+    row = db.get(model, record_id)
+    if row is None:
+        raise HTTPException(409, "idempotency key belongs to a rejected request; use a new key")
+    return view(row)
+
+
 def current_assessment(db, auth, revision_id, *, participant_id=None):
     row = db.get(AssessmentRevision, revision_id)
     assessment = db.get(Assessment, row.assessment_id) if row else None
@@ -263,7 +276,7 @@ def create_policy(
     study_scope(db, auth, study_id, write=True, expert=True)
     record_id, fresh = reserve_write(db, auth.user.id, f"clinical_policy:{study_id}", key, payload)
     if not fresh:
-        return view(db.get(ClinicalPolicy, record_id))
+        return replay(db, ClinicalPolicy, record_id)
     prior = (
         db.scalar(
             select(func.max(ClinicalPolicy.revision_no)).where(
@@ -309,7 +322,7 @@ def change(
             raise HTTPException(403, "decision scope denied")
     record_id, fresh = reserve_write(db, auth.user.id, f"clinical_change:{study_id}", key, payload)
     if not fresh:
-        return view(db.get(ClinicalChange, record_id))
+        return replay(db, ClinicalChange, record_id)
     if payload.expected_revision != change_revision(db, study_id):
         raise HTTPException(409, "stale change revision")
     if payload.policy_id:
@@ -392,7 +405,7 @@ def create_decision(
         db, auth.user.id, f"clinical_decision:{participant_id}", key, payload
     )
     if not fresh:
-        return view(db.get(ClinicalDecision, record_id))
+        return replay(db, ClinicalDecision, record_id)
     policy = db.get(ClinicalPolicy, payload.policy_id)
     if (
         policy is None
@@ -535,7 +548,7 @@ def override(
         db, auth.user.id, f"clinical_override:{decision_id}", key, payload
     )
     if not fresh:
-        return view(db.get(ClinicalDecision, record_id))
+        return replay(db, ClinicalDecision, record_id)
     if active_policy(db, participant.study_id) != policy.id:
         raise HTTPException(409, "policy has changed; generate a fresh decision")
     check_decision_source(db, auth, old)
@@ -582,7 +595,7 @@ def train(
     study_scope(db, auth, study_id, write=True, expert=True)
     record_id, fresh = reserve_write(db, auth.user.id, f"clinical_train:{study_id}", key, payload)
     if not fresh:
-        return view(db.get(ClinicalExperiment, record_id))
+        return replay(db, ClinicalExperiment, record_id)
     rows, pair_ids = [], set()
     for pair in payload.pairs:
         baseline, a = current_assessment(db, auth, pair.baseline_revision_id)
@@ -695,7 +708,7 @@ def evaluate(
     study_scope(db, auth, study_id, write=True, expert=True)
     record_id, fresh = reserve_write(db, auth.user.id, f"clinical_eval:{study_id}", key, payload)
     if not fresh:
-        return view(db.get(ClinicalExperiment, record_id))
+        return replay(db, ClinicalExperiment, record_id)
     items, seen, kinds, policies, models, score_types = [], set(), set(), set(), set(), set()
     for item in payload.items:
         violations = []
@@ -802,28 +815,44 @@ def performance(
     study_id: uuid.UUID, auth: AuthContext = Depends(current_auth), db: Session = Depends(get_db)
 ) -> dict:
     study_scope(db, auth, study_id)
-    reports = list(
-        db.scalars(
-            select(ClinicalExperiment)
-            .where(
-                ClinicalExperiment.study_id == study_id,
-                ClinicalExperiment.kind == "evaluation",
-            )
-            .order_by(ClinicalExperiment.created_at.desc())
+    # One query: each report's latest change event (revision_no is unique per study).
+    latest = (
+        select(
+            ClinicalChange.experiment_id.label("experiment_id"),
+            func.max(ClinicalChange.revision_no).label("revision_no"),
         )
+        .where(
+            ClinicalChange.study_id == study_id,
+            ClinicalChange.experiment_id.is_not(None),
+        )
+        .group_by(ClinicalChange.experiment_id)
+        .subquery()
     )
-    published = []
-    for row in reports:
-        event = latest_change(db, study_id, experiment_id=row.id)
-        if event and event.operation == "publish":
-            published.append(
-                {
-                    "report_id": row.id,
-                    "created_at": row.created_at,
-                    "result": row.result,
-                    "publication_revision": event.revision_no,
-                }
-            )
+    rows = db.execute(
+        select(ClinicalExperiment, ClinicalChange.revision_no)
+        .join(latest, latest.c.experiment_id == ClinicalExperiment.id)
+        .join(
+            ClinicalChange,
+            (ClinicalChange.study_id == study_id)
+            & (ClinicalChange.revision_no == latest.c.revision_no),
+        )
+        .where(
+            ClinicalExperiment.study_id == study_id,
+            ClinicalExperiment.kind == "evaluation",
+            ClinicalChange.operation == "publish",
+        )
+        .order_by(ClinicalExperiment.created_at.desc(), ClinicalExperiment.id)
+        .limit(PERFORMANCE_LIMIT)
+    ).all()
+    published = [
+        {
+            "report_id": row.id,
+            "created_at": row.created_at,
+            "result": row.result,
+            "publication_revision": revision_no,
+        }
+        for row, revision_no in rows
+    ]
     audit(db, "read", "clinical_performance", "allowed", auth.user.id, study_id)
     db.commit()
     return {"status": "measured_synthetic" if published else "unverified", "reports": published}

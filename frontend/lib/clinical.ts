@@ -56,7 +56,14 @@ export function performanceText(report: Performance["reports"][number]): string 
   const accuracy = typeof metrics?.accuracy === "number" ? `${(metrics.accuracy * 100).toFixed(1)}%` : "未测";
   const mae = typeof metrics?.mae_seconds === "number" ? `${metrics.mae_seconds.toFixed(3)}秒` : "未测";
   const planAgreement = typeof metrics?.template_agreement === "number" ? `${(metrics.template_agreement * 100).toFixed(1)}%` : "未测";
-  return `合成评测报告 ${report.report_id}；样本 ${result.n ?? 0}；可评估 ${result.assessable ?? 0}；` +
-    `${result.task === "grading" ? `可评估样本等级一致率 ${accuracy}` : result.task === "plan" ? `可评估样本方案模板一致率 ${planAgreement}` : `计时MAE ${mae}`}；` +
-    `报告日期 ${report.created_at}；仅合成验证，真人表现未验证。`;
+  const ci = metrics?.accuracy_ci95;
+  const interval = Array.isArray(ci) && ci.length === 2 && ci.every(v => typeof v === "number")
+    ? `（95%区间 ${(ci[0] * 100).toFixed(1)}%–${(ci[1] * 100).toFixed(1)}%）` : "";
+  // A missing count is unknown, never zero.
+  const count = (value: number | undefined) => typeof value === "number" ? String(value) : "未知";
+  const headline = result.task === "grading" ? `可评估样本等级一致率 ${accuracy}${accuracy === "未测" ? "" : interval}`
+    : result.task === "plan" ? `可评估样本方案模板一致率 ${planAgreement}`
+    : result.task === "timing" ? `计时MAE ${mae}` : "评测任务未知，指标未展示";
+  return `合成评测报告 ${report.report_id}；样本 ${count(result.n)}；可评估 ${count(result.assessable)}；` +
+    `${headline}；报告日期 ${report.created_at}；仅合成验证，真人表现未验证。`;
 }

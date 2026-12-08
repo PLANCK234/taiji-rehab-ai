@@ -20,9 +20,11 @@ DEMO-V2-72 DONE：个人分支实现教学跳过及当前片段结束进入准�
 
 > 本文件只记录**当前**状态。旧的逐任务验证日志：AI 姿态分支见 [STATUS_HISTORY](archive/STATUS_HISTORY.md)，团队主分支见 [STATUS_HISTORY_MAIN](archive/STATUS_HISTORY_MAIN.md)。
 
-更新：2026-11-26 · PR #10 已合并 main `5ea8c44`；分支 `feat/sppb-measure-v1` · 迁移头 `0025_clinical_ai`（只在隔离测试库应用）
+更新：2026-12-08 · 基于 `feat/human-ui-miniprogram-pose` `bc6bbd8` · 迁移头 `0025_clinical_ai`（只在隔离测试库应用）
 
-本轮68～71 IN_PROGRESS：已实现专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，具体操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)。最终联测进行中，[验证记录](testing/CLINICAL_AI_VALIDATION.md)随检查结果更新，当前不标DONE。
+2026-12-08 DEMO-V2-84 缺口审计（[报告](testing/GAP_AUDIT_2026-12-08.md)）：68～71最终全量联测已实际执行——后端145 passed/9 skipped、一次性PG 0001→0025及10 passed、ml 14、前端152 tests/39 files、生产构建、完整Chrome 26 passed，故68～71标DONE（工程/合成）。修复：临床写入被拒后同键重试500→409、clinical-performance N+1、引用摘要缺失样本数显示为0、HANDOFF缺字段导致docs CI失败。本分支落后origin/main 27个提交（PR #12），待DEMO-V2-85合并。
+
+68～71（DONE，工程/合成）：专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)，[验证记录](testing/CLINICAL_AI_VALIDATION.md)。没有人体精度或疗效数字。
 
 DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人工指定起点、修正/重测并保留独立版本；含数据库持久化、分页、失败重试和冲突恢复。[接口证据](testing/SPPB_SERVICE_VALIDATION.md) / [网页证据](testing/SPPB_UI_VALIDATION.md)。[PR #11](https://github.com/PLANCK234/taiji-rehab-ai/pull/11)现已含67范围更新并转为可审核，尚未合并；新提交CI不以旧基线代替。现有运行没有量表分或评估草稿副作用。
 

@@ -325,6 +325,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 | 69 / AT-CLIN-02 | clinical_engine/clinical_api、源评分/约束决策/人工覆盖、patient clinical-plan card | 后端专项、clinical-plan-card.test.tsx、clinical.real.ts |
 | 70 / AT-CLIN-03 | fit_regression/predict、冻结DB快照、ml.clinical_train、影子/排序 | 可复现/泄漏/时窗/CLI与四对象浏览器 |
 | 71 / AT-CLIN-04 | 独立等级/计时/方案evaluation、发布/撤回/摘要 | 未知/单位/分母/真实指标测试与真实浏览器 |
+| 84 / 审计 | clinical_api回放/性能、demo_api审计、lib/clinical引用文本、HANDOFF门禁 | backend/tests/test_gap_audit_hardening.py、frontend/lib/clinical.test.ts；[审计](testing/GAP_AUDIT_2026-12-08.md) |
 
 契约：[工作台](product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](decisions/0029-clinical-ai-workbench.md)；执行结果统一记录于[验证](testing/CLINICAL_AI_VALIDATION.md)。共享库、真实视频、人体识别精度和临床疗效不包含在软件工程验收中。
 ## 2026-12-08 DEMO-V2-72 / AT-PAT-10
