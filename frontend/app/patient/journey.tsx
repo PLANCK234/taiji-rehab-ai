@@ -5,6 +5,9 @@ import styles from "./journey.module.css";
 import TeachingPlayer from "./teaching-player";
 import type { LocalTeachingVideo } from "./local-teaching";
 import CameraPreview from "./camera-preview";
+import { useLocalCamera } from "./use-local-camera";
+
+export type PreparedCamera = { stream: MediaStream | null; stop: () => void; mirrored: boolean };
 
 const steps = [
   { name: "学习", detail: "了解内容", title: "学习 · 训练计划与视频" },
@@ -13,17 +16,35 @@ const steps = [
   { name: "反馈", detail: "记录与回顾", title: "反馈 · 训练与不适记录" },
 ];
 
-export default function PatientJourney({ learning, feedback, training, framingEnabled = false, localVideos = [] }: {
+export default function PatientJourney({ learning, feedback, training, framingEnabled = false, cameraScope, localVideos = [] }: {
   learning: ReactNode;
   framingEnabled?: boolean;
+  cameraScope?: number;
   feedback: ReactNode;
-  training?: (active: boolean, showFeedback: () => void) => ReactNode;
+  training?: (active: boolean, showFeedback: () => void, prepared?: PreparedCamera) => ReactNode;
   localVideos?: LocalTeachingVideo[];
 }) {
   const [current, setCurrent] = useState(0);
   const [advanceAfterTeaching, setAdvanceAfterTeaching] = useState(true);
+  const camera = useLocalCamera();
+  const { state: cameraState, stop: stopCamera } = camera;
+  const [mirrored, setMirrored] = useState(false);
+  const keepCamera = framingEnabled && Boolean(training);
   const headings = useRef<(HTMLHeadingElement | null)[]>([]);
   const firstRender = useRef(true);
+  const previousScope = useRef(cameraScope);
+
+  useEffect(() => {
+    if (previousScope.current !== cameraScope) {
+      previousScope.current = cameraScope;
+      stopCamera();
+    }
+  }, [cameraScope, stopCamera]);
+
+  useEffect(() => {
+    if ((current !== 1 && cameraState === "requesting")
+      || ((!keepCamera || (current !== 1 && current !== 2)) && cameraState === "ready")) stopCamera();
+  }, [current, keepCamera, cameraState, stopCamera]);
 
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
@@ -69,8 +90,12 @@ export default function PatientJourney({ learning, feedback, training, framingEn
           <li>取景时让全身进入画面，避免遮挡。</li>
           <li>可以穿鞋，无需为了演示脱鞋。</li>
         </ul>
-        {current === 1 ? <CameraPreview framingEnabled={framingEnabled} /> : null}
-      </section> : index === 2 && training ? training(current === 2, () => setCurrent(3)) : index === 2 ? <section>
+        {current === 1 ? <CameraPreview framingEnabled={framingEnabled}
+          camera={keepCamera ? camera : undefined} keepForTraining={keepCamera}
+          mirrored={mirrored} onMirrorChange={setMirrored} /> : null}
+      </section> : index === 2 && training ? training(current === 2, () => setCurrent(3), keepCamera ? {
+        stream: camera.state === "ready" ? camera.stream : null, stop: camera.stop, mirrored,
+      } : undefined) : index === 2 ? <section>
         <h3>训练尚未开始</h3>
         <p>训练任务和操作功能待接入，当前不能开始训练。姿态识别算法尚未接入。</p>
         <div className={styles.placeholder}>

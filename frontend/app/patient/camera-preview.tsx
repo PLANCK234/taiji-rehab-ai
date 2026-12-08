@@ -7,9 +7,21 @@ import { framingMessages } from "./preparation-framing";
 import PreparationSpeech from "./preparation-speech";
 import styles from "./camera-preview.module.css";
 
-export default function CameraPreview({ framingEnabled = false }: { framingEnabled?: boolean }) {
-  const { videoRef, state, message, start, stop } = useLocalCamera();
-  const [mirrored, setMirrored] = useState(false);
+type PreviewProps = { framingEnabled?: boolean; camera?: ReturnType<typeof useLocalCamera>;
+  mirrored?: boolean; onMirrorChange?: (mirrored: boolean) => void; keepForTraining?: boolean };
+
+export default function CameraPreview(props: PreviewProps) {
+  return props.camera ? <CameraPreviewView {...props} camera={props.camera} /> : <StandalonePreview {...props} />;
+}
+function StandalonePreview(props: PreviewProps) {
+  const camera = useLocalCamera();
+  return <CameraPreviewView {...props} camera={camera} />;
+}
+function CameraPreviewView({ framingEnabled = false, camera, mirrored: controlledMirror, onMirrorChange, keepForTraining = false }:
+  PreviewProps & { camera: ReturnType<typeof useLocalCamera> }) {
+  const { videoRef, state, message, start, stop } = camera;
+  const [localMirror, setLocalMirror] = useState(false);
+  const mirrored = controlledMirror ?? localMirror;
   const opening = state === "requesting";
   const ready = state === "ready";
   const needsRetry = state === "error" || state === "interrupted";
@@ -33,9 +45,13 @@ export default function CameraPreview({ framingEnabled = false }: { framingEnabl
       <button type="button" disabled={opening || ready} onClick={start}>{needsRetry ? "重试打开摄像头" : opening ? "正在打开…" : "打开摄像头"}</button>
       <button type="button" className={styles.close} disabled={!opening && !ready} onClick={stop}>{opening ? "取消等待" : "关闭摄像头"}</button>
     </div>
-    <p className="note">切换步骤、离开页面或切到其他浏览器标签页时会停止预览，返回后需手动重新打开。</p>
+    <p className="note">{keepForTraining
+      ? "进入训练时会沿用当前画面；离开训练、返回学习、前往反馈或切到其他标签页时会停止摄像头，返回后需手动重新打开。"
+      : "切换步骤、离开页面或切到其他浏览器标签页时会停止预览，返回后需手动重新打开。"}</p>
     {framingEnabled ? <>
-      <label className={styles.mirror}><input type="checkbox" checked={mirrored} onChange={(e) => setMirrored(e.target.checked)} />镜像预览</label>
+      <label className={styles.mirror}><input type="checkbox" checked={mirrored} onChange={(e) => {
+        setLocalMirror(e.target.checked); onMirrorChange?.(e.target.checked);
+      }} />镜像预览</label>
       <p className="note">左右按预览画面的标记判断。调整时观察自己在画面中的位置；切换镜像后会重新检测。距离提示仅根据画面占比估计。</p>
       <h4>入镜检测</h4>
       {ready ? <PreparationDetection videoRef={videoRef} mirrored={mirrored} /> : <p role="status">打开摄像头后进行本机入镜检测。</p>}

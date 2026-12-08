@@ -109,13 +109,14 @@ test("synthetic patient sees only own portal and loses access after binding revo
     await expect(camera).toBeVisible();
     const preview = camera.getByRole("button", { name: "开启摄像头预览" });
     await expect(preview).toBeDisabled();
-    await camera.getByRole("checkbox").check();
-    await expect(preview).toBeEnabled();
+    let cameraRequests = 0;
+    await page.exposeFunction("patientCameraRequest", () => { cameraRequests++; });
     async function mockCamera(denyFirst = false) {
       await page.evaluate((denyFirst) => {
         let denied = false;
         Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
           configurable: true, value: async () => {
+            void (window as unknown as { patientCameraRequest: () => Promise<void> }).patientCameraRequest();
             if (denyFirst && !denied) {
               denied = true;
               throw new DOMException("Denied", "NotAllowedError");
@@ -135,8 +136,23 @@ test("synthetic patient sees only own portal and loses access after binding revo
       }, denyFirst);
     }
     await mockCamera();
-    await preview.click();
-    await expect(camera.getByRole("status")).toContainText("摄像头预览已开启");
+    await page.getByRole("button", { name: "2. 准备", exact: true }).click();
+    await page.getByLabel("镜像预览", { exact: true }).check();
+    await page.getByRole("button", { name: "打开摄像头", exact: true }).click();
+    await expect(page.getByText("摄像头已打开 · 仅本机预览", { exact: true })).toBeVisible();
+    const preparedTrack = await page.getByLabel("本机摄像头预览").evaluateHandle((v: HTMLVideoElement) =>
+      (v.srcObject as MediaStream).getVideoTracks()[0]);
+    await page.getByRole("button", { name: "3. 训练", exact: true }).click();
+    await expect(camera.getByRole("status")).toContainText("已沿用准备时的摄像头画面");
+    expect(await preparedTrack.evaluate((t) => t.readyState)).toBe("live");
+    await expect.poll(() => cameraRequests).toBe(1);
+    await expect(preview).toBeDisabled();
+    await expect(camera.getByRole("button", { name: "开始演示任务", exact: true })).toBeDisabled();
+    expect(await camera.locator("video").evaluate((v: HTMLVideoElement) => (v.srcObject as MediaStream).getVideoTracks()[0].id))
+      .toBe(await preparedTrack.evaluate((t) => t.id));
+    await preparedTrack.dispose();
+    await expect(camera.locator("video").locator("..")).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+    await camera.getByRole("checkbox").check();
     const track = await camera.locator("video").evaluateHandle((video: HTMLVideoElement) =>
       (video.srcObject as MediaStream).getVideoTracks()[0],
     );

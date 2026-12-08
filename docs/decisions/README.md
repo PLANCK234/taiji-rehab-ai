@@ -41,3 +41,5 @@ These are engineering **proposals**, pending team acceptance; not signed hospita
 
 - [ADR-0024](0024-synthetic-feedback-review.md): exact-revision, append-only nonclinical staff reviews; source feedback and pose counts remain unchanged.
 - [ADR-0024 本地 Demo 自动备份](0024-local-demo-backup.md)
+
+- [ADR-0029](0029-patient-camera-handoff.md)：患者准备流所有权提升，训练借用同一摄像头，手动开始并隔离计数，离开释放。

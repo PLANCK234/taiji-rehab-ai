@@ -334,3 +334,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 `preparation-framing.ts`按可信图像范围及显示镜像推导单一提示；`use-preparation-framing.ts`镜像变更立即撤回旧方向并重建稳定检测；`camera-preview.tsx`显示固定方向标记和镜像开关。合成关键点覆盖左右/镜像/占比/上下/遮挡/异常及抖动，隔离浏览器覆盖真实模型空画面、镜像CSS与保留流、语音和零训练写入；见[验证](testing/PREPARATION-GUIDANCE.md)。用户已确认第二阶段真实语音正常，未声称本轮真人方向或手机完成。
 
 AT-PAT-13可读性：`camera-preview.module.css` / `camera-preview.tsx`使用画面两侧居中、箭头及24–48px对比标记；既有`journey.real.ts`增加桌面／390px字号、边距和中央空间检查及合成预览截图。见[记录](testing/PREPARATION-GUIDANCE.md)。
+
+## DEMO-V2-74 / AT-PAT-14
+
+`use-local-camera.ts`公开当前可用流；`journey.tsx`限制共享步骤与取消等待，`camera-preview.tsx`支持共享所有者；`pose-camera.tsx`接续预览而不自动开始，独立计数与幂等释放。`camera-handoff.test.tsx`11项边界测试、既有`patient.real.ts`校验同一轨道／一次申请／镜像／显式开始并回归反馈，见[验证](testing/PATIENT-CAMERA-HANDOFF.md)与[ADR-0029](decisions/0029-patient-camera-handoff.md)。

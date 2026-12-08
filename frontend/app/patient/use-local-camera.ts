@@ -21,6 +21,7 @@ export function useLocalCamera() {
   const busy = useRef(false);
   const [state, setState] = useState<CameraState>("idle");
   const [message, setMessage] = useState("");
+  const [stream, setStream] = useState<MediaStream | null>(null);
 
   const release = useCallback(() => {
     generation.current++;
@@ -29,6 +30,7 @@ export function useLocalCamera() {
     streamRef.current = null;
     for (const track of stream?.getTracks() ?? []) { track.onended = null; track.stop(); }
     if (videoRef.current) videoRef.current.srcObject = null;
+    if (mounted.current) setStream(null);
   }, []);
 
   const stop = useCallback(() => {
@@ -70,10 +72,10 @@ export function useLocalCamera() {
         release();
         if (mounted.current) { setState("interrupted"); setMessage("摄像头连接已中断，请检查设备后重新打开。"); }
       };
-      if (!videoRef.current) { release(); return; }
+      if (!videoRef.current) { release(); setState("closed"); return; }
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
-      if (mounted.current && generation.current === ticket) { busy.current = false; setState("ready"); }
+      if (mounted.current && generation.current === ticket) { busy.current = false; setStream(stream); setState("ready"); }
     } catch (error) {
       if (mounted.current && generation.current === ticket) {
         release(); setState("error"); setMessage(cameraError(error));
@@ -81,5 +83,5 @@ export function useLocalCamera() {
     }
   }
 
-  return { videoRef, streamRef, state, message, start, stop };
+  return { videoRef, streamRef, stream, state, message, start, stop };
 }
