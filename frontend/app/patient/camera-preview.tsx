@@ -19,7 +19,10 @@ export default function CameraPreview({ framingEnabled = false }: { framingEnabl
     <p className="note">仅在本机查看画面，不录制、不上传，也不使用麦克风。点击打开后，请在浏览器提示中自行选择是否允许。</p>
     <div className={styles.frame}>
       <video ref={videoRef} muted playsInline aria-label="本机摄像头预览" className={ready ? styles.visible : styles.waiting} style={{ transform: mirrored ? "scaleX(-1)" : "none" }} />
-      {framingEnabled && ready ? <div className={styles.sides} aria-hidden="true"><span>画面左侧</span><span>画面右侧</span></div> : null}
+      {framingEnabled && ready ? <div className={styles.sides} aria-hidden="true">
+        <span><b>←</b><strong>左侧</strong></span>
+        <span><b>→</b><strong>右侧</strong></span>
+      </div> : null}
       {!ready ? <div className={styles.placeholder} aria-hidden="true">
         <span>{opening ? "等待摄像头权限或画面…" : "画面将在这里显示"}</span>
       </div> : null}

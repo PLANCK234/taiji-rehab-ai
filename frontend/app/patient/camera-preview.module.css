@@ -6,6 +6,7 @@
 .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #e3eee4; padding: 16px; text-align: center; }
 .status { color: #3c7058; }
 .close { color: #286c51; background: #fffefa; border-color: #b9cbbd; }
-.sides { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; pointer-events: none; }
-.sides span { background: #182b22e6; color: #fffefa; padding: 4px 8px; border-radius: 6px; font-size: 14px; }
+.sides { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: clamp(6px, 1vw, 16px); pointer-events: none; }
+.sides > span { display: grid; justify-items: center; gap: 4px; background: #182b22f2; color: #fffefa; padding: clamp(6px, 1vw, 12px); border: 2px solid #fffefa; border-radius: 12px; font-size: clamp(24px, 3.2vw, 48px); font-weight: 800; line-height: 1.1; box-shadow: 0 2px 8px #0006; }
+.sides b { font-size: 1.2em; }
 .mirror { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; }

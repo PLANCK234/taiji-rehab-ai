@@ -109,8 +109,23 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
   const preview = page.getByLabel("本机摄像头预览");
   await expect(preview).toHaveCSS("transform", "none");
-  await expect(page.getByText("画面左侧", { exact: true })).toBeVisible();
-  await expect(page.getByText("画面右侧", { exact: true })).toBeVisible();
+  await expect(page.getByText("左侧", { exact: true })).toBeVisible();
+  await expect(page.getByText("右侧", { exact: true })).toBeVisible();
+  const cameraFrame = preview.locator("..");
+  async function checkSideLabels(minimumFont: number) {
+    const frame = await cameraFrame.boundingBox();
+    const left = page.getByText("左侧", { exact: true });
+    const right = page.getByText("右侧", { exact: true });
+    const l = await left.locator("..").boundingBox(), r = await right.locator("..").boundingBox();
+    expect(frame && l && r).toBeTruthy();
+    expect(await left.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(minimumFont);
+    expect(Math.abs(l!.y + l!.height / 2 - (frame!.y + frame!.height / 2))).toBeLessThan(30);
+    expect(l!.x - frame!.x).toBeLessThan(frame!.width * 0.15);
+    expect(frame!.x + frame!.width - r!.x - r!.width).toBeLessThan(frame!.width * 0.15);
+    expect(r!.x - l!.x - l!.width).toBeGreaterThan(frame!.width * 0.35);
+  }
+  await checkSideLabels(32);
+  await cameraFrame.screenshot({ path: `${process.env.E2E_OUTPUT_DIR}/preparation-labels-desktop.png` });
   await page.getByLabel("镜像预览", { exact: true }).check();
   await expect(preview).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
   await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
@@ -126,6 +141,8 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   await page.getByRole("button", { name: "开启语音提示", exact: true }).click();
   await expect.poll(() => spoken.length).toBe(3);
   await page.setViewportSize({ width: 390, height: 844 });
+  await checkSideLabels(24);
+  await cameraFrame.screenshot({ path: `${process.env.E2E_OUTPUT_DIR}/preparation-labels-mobile.png` });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "3. 训练", exact: true }).click();
   expect(await track.evaluate((t) => t.readyState)).toBe("ended");await track.dispose();
