@@ -4,6 +4,8 @@
 
 更新：2026-11-26 · PR #10 已合并 main `5ea8c44`；分支 `feat/sppb-measure-v1` · 迁移头 `0025_clinical_ai`（只在隔离测试库应用）
 
+2026-12-08 DEMO-V2-84 DONE（工程）：教练9段姿态第三轮，冻结基线（Python与产品同源浏览器两运行时，复跑逐字节一致）、左右连续性守卫、保峰滤波、缺口留出、候选指标/事件与一对一匹配器；实验室候选处理默认关闭。真实视频准确性未验证，85人工标注BLOCKED。见[第三轮](testing/POSE_COACH_ROUND3.md)。
+
 本轮68～71 IN_PROGRESS：已实现专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，具体操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)。最终联测进行中，[验证记录](testing/CLINICAL_AI_VALIDATION.md)随检查结果更新，当前不标DONE。
 
 DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人工指定起点、修正/重测并保留独立版本；含数据库持久化、分页、失败重试和冲突恢复。[接口证据](testing/SPPB_SERVICE_VALIDATION.md) / [网页证据](testing/SPPB_UI_VALIDATION.md)。[PR #11](https://github.com/PLANCK234/taiji-rehab-ai/pull/11)现已含67范围更新并转为可审核，尚未合并；新提交CI不以旧基线代替。现有运行没有量表分或评估草稿副作用。

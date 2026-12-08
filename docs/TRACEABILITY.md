@@ -327,3 +327,5 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 | 71 / AT-CLIN-04 | 独立等级/计时/方案evaluation、发布/撤回/摘要 | 未知/单位/分母/真实指标测试与真实浏览器 |
 
 契约：[工作台](product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](decisions/0029-clinical-ai-workbench.md)；执行结果统一记录于[验证](testing/CLINICAL_AI_VALIDATION.md)。共享库、真实视频、人体识别精度和临床疗效不包含在软件工程验收中。
+
+- DEMO-V2-84 姿态第三轮：实现 ml/taichi_pose、ml/pose_extract、pose-analysis.ts候选处理、pose-processing-panel、pose-baseline-extract.mjs；证据 ml/tests/test_taichi_pose.py、pose-processing.test.ts、pose-processing-panel.test.tsx；[POSE_COACH_ROUND3](testing/POSE_COACH_ROUND3.md)。

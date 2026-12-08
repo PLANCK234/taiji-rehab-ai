@@ -15,6 +15,9 @@
 | DEMO-V2-68 | 临床分级/剂量/禁忌参数注册与专家调参 | 67开发授权 | IN_PROGRESS | 0025/clinical_schemas/API/engine、专家工作台；参数来源/seed/缺值/版本/启用/撤回；AT-CLIN-01，后端/PG/前端/浏览器验收 |
 | DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | IN_PROGRESS | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收 |
 | DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | IN_PROGRESS | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证 |
+| DEMO-V2-84 | 太极姿态第三轮：冻结基线、左右连续性、滤波/缺口、候选指标与事件 | 教练9段授权样本（本机private-data）；Full模型 | DONE（工程） | `ml/taichi_pose`、`ml/pose_extract`、实验室`pose-analysis.ts`候选处理（默认关闭）；ml 38项、前端姿态实验室37项、lint/typecheck通过；见[第三轮](testing/POSE_COACH_ROUND3.md)。真实视频准确性未验证 |
+| DEMO-V2-85 | 第三轮人工标注与真值评估 | 84；两名独立标注员；影像访问授权 | BLOCKED | 按[标注任务](testing/POSE_COACH_ROUND3.md#人工标注任务清单)标左右身份/事件/2D参考角，再跑`ml.taichi_pose.matcher`及守卫/滤波对照；阻断原因：尚无人工标签 |
+| DEMO-V2-86 | 后端`pose-geometry-v4`（守卫+保峰滤波） | 85真值结论；`PoseInput`可选世界坐标（同66） | NOT_STARTED | 后端只存图像点而守卫依赖世界坐标；需新迁移扩展算法版本约束，存在v4行时降级拒绝，v1–v3不变 |
 | DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | IN_PROGRESS | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。

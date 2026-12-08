@@ -7,7 +7,33 @@ from ml.taichi_pose import events, filters, identity, indicators, matcher, stats
 from ml.taichi_pose.extract import inventory
 from ml.taichi_pose.geometry import angle_2d, angle_3d, joint_angle
 from ml.taichi_pose.quality import missing_segments
+from ml.taichi_pose.round3 import merge_windows
 from ml.tests.pose_synthetic import synthetic_clip
+
+
+def test_review_windows_merge_overlaps_per_clip_and_keep_reasons():
+    def window(clip, start, end, reason):
+        return {
+            "clip_id": clip,
+            "window_start_ms": start,
+            "window_end_ms": end,
+            "review_reason": reason,
+        }
+
+    merged = merge_windows(
+        [
+            window("V1", 0, 500, "a"),
+            window("V1", 400, 900, "b"),
+            window("V1", 1000, 1100, "a"),
+            window("V2", 0, 5, "a"),
+        ]
+    )
+    assert [tuple(w.values()) for w in merged] == [
+        ("V1", 0, 900, "a|b"),
+        ("V1", 1000, 1100, "a"),
+        ("V2", 0, 5, "a"),
+    ]
+
 
 LEG_PAIRS = identity.LIMBS["legs"]["hypotheses"]["swap_from_knee"]
 WRIST_PAIRS = identity.LIMBS["arms"]["hypotheses"]["swap_from_wrist"]

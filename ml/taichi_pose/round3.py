@@ -679,6 +679,25 @@ ANGLE_TEMPLATE_HEADER = [
 ]
 
 
+def merge_windows(windows: list[dict]) -> list[dict]:
+    """Merge overlapping review windows per clip, keeping every distinct reason."""
+    merged: list[dict] = []
+    for window in sorted(windows, key=lambda w: (w["clip_id"], w["window_start_ms"])):
+        last = merged[-1] if merged else None
+        if (
+            last
+            and last["clip_id"] == window["clip_id"]
+            and (window["window_start_ms"] <= last["window_end_ms"])
+        ):
+            last["window_end_ms"] = max(last["window_end_ms"], window["window_end_ms"])
+            reasons = last["review_reason"].split("|")
+            if window["review_reason"] not in reasons:
+                last["review_reason"] = "|".join(reasons + [window["review_reason"]])
+        else:
+            merged.append(dict(window))
+    return merged
+
+
 def annotation_templates(out: Path, clips: dict, segments, occlusions) -> None:
     write_csv(out / "annotation_events_template.csv", [dict.fromkeys(EVENT_TEMPLATE_HEADER, "")])
     identity_windows = []
@@ -710,7 +729,10 @@ def annotation_templates(out: Path, clips: dict, segments, occlusions) -> None:
                     "review_reason": f"occlusion_{occ['landmark']}",
                 }
             )
-    rows = [{**dict.fromkeys(IDENTITY_TEMPLATE_HEADER, ""), **w} for w in identity_windows]
+    rows = [
+        {**dict.fromkeys(IDENTITY_TEMPLATE_HEADER, ""), **w}
+        for w in merge_windows(identity_windows)
+    ]
     write_csv(out / "annotation_identity_review.csv", rows)
     angle_rows = []
     for cid, clip in clips.items():
@@ -738,10 +760,9 @@ def annotation_templates(out: Path, clips: dict, segments, occlusions) -> None:
         ("V05", 20300, "left_knee"),
         ("V01", 6300, "right_knee"),
         ("V01", 6400, "right_knee"),
-        ("V09", None, "right_hip"),
+        ("V08", 15500, "right_knee"),
+        ("V08", 15700, "right_knee"),
     ):
-        if time is None:
-            continue
         angle_rows.append(
             {
                 **dict.fromkeys(ANGLE_TEMPLATE_HEADER, ""),
