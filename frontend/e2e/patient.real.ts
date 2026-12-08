@@ -109,13 +109,14 @@ test("synthetic patient sees only own portal and loses access after binding revo
     await expect(camera).toBeVisible();
     const preview = camera.getByRole("button", { name: "开启摄像头预览" });
     await expect(preview).toBeDisabled();
-    await camera.getByRole("checkbox").check();
-    await expect(preview).toBeEnabled();
+    let cameraRequests = 0;
+    await page.exposeFunction("patientCameraRequest", () => { cameraRequests++; });
     async function mockCamera(denyFirst = false) {
       await page.evaluate((denyFirst) => {
         let denied = false;
         Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
           configurable: true, value: async () => {
+            void (window as unknown as { patientCameraRequest: () => Promise<void> }).patientCameraRequest();
             if (denyFirst && !denied) {
               denied = true;
               throw new DOMException("Denied", "NotAllowedError");
@@ -135,8 +136,23 @@ test("synthetic patient sees only own portal and loses access after binding revo
       }, denyFirst);
     }
     await mockCamera();
-    await preview.click();
-    await expect(camera.getByRole("status")).toContainText("摄像头预览已开启");
+    await page.getByRole("button", { name: "2. 准备", exact: true }).click();
+    await page.getByLabel("镜像预览", { exact: true }).check();
+    await page.getByRole("button", { name: "打开摄像头", exact: true }).click();
+    await expect(page.getByText("摄像头已打开 · 仅本机预览", { exact: true })).toBeVisible();
+    const preparedTrack = await page.getByLabel("本机摄像头预览").evaluateHandle((v: HTMLVideoElement) =>
+      (v.srcObject as MediaStream).getVideoTracks()[0]);
+    await page.getByRole("button", { name: "3. 训练", exact: true }).click();
+    await expect(camera.getByRole("status")).toContainText("已沿用准备时的摄像头画面");
+    expect(await preparedTrack.evaluate((t) => t.readyState)).toBe("live");
+    await expect.poll(() => cameraRequests).toBe(1);
+    await expect(preview).toBeDisabled();
+    await expect(camera.getByRole("button", { name: "开始演示任务", exact: true })).toBeDisabled();
+    expect(await camera.locator("video").evaluate((v: HTMLVideoElement) => (v.srcObject as MediaStream).getVideoTracks()[0].id))
+      .toBe(await preparedTrack.evaluate((t) => t.id));
+    await preparedTrack.dispose();
+    await expect(camera.locator("video").locator("..")).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+    await camera.getByRole("checkbox").check();
     const track = await camera.locator("video").evaluateHandle((video: HTMLVideoElement) =>
       (video.srcObject as MediaStream).getVideoTracks()[0],
     );
@@ -152,6 +168,19 @@ test("synthetic patient sees only own portal and loses access after binding revo
     await camera.getByRole("button", { name: "结束演示任务并填写记录" }).click();
     await expect(page.getByRole("heading", { name: "反馈 · 训练与不适记录" })).toBeFocused();
     await expect(camera).toHaveCount(0);
+    const analysis = page.getByRole("region", { name: "训练后取景分析", exact: true });
+    await expect(analysis).toBeVisible();
+    await expect(analysis.getByText("本次未检出人体", { exact: true })).toBeVisible();
+    await expect(analysis).toContainText("动作评分和个体化训练建议尚未接入");
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await analysis.screenshot({ path: `${process.env.E2E_OUTPUT_DIR}/training-analysis-mobile.png` });
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await analysis.screenshot({ path: `${process.env.E2E_OUTPUT_DIR}/training-analysis-desktop.png` });
+    await analysis.getByRole("button", { name: "重新检查取景", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "准备 · 摄像头与环境", exact: true })).toBeFocused();
+    await expect(page.getByText("摄像头已打开 · 仅本机预览", { exact: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "4. 反馈", exact: true }).click();
     expect(await track.evaluate((item) => item.readyState)).toBe("ended");
     await track.dispose();
     await expect(page.getByLabel("实际训练情况")).toHaveValue("unknown");
@@ -160,6 +189,18 @@ test("synthetic patient sees only own portal and loses access after binding revo
     await expect(sharePose).not.toBeChecked();
     await sharePose.check();
     await expect(page.getByText("尚未填写训练或不适记录；训练与不适状态均未知。")).toBeVisible();
+    // A transport failure before any write must keep the draft and not auto-retry.
+    await page.getByLabel("发生时间（北京时间）").fill("2026-11-05T09:59");
+    await page.route("**/api/v1/patient/reports", async (route) => {
+      if (route.request().method() === "POST") await route.abort("internetdisconnected");
+      else await route.continue();
+    });
+    await page.getByRole("button", { name: "保存记录", exact: true }).click();
+    await expect(page.getByRole("button", { name: "重试保存", exact: true })).toBeVisible();
+    await expect(page.getByLabel("发生时间（北京时间）")).toHaveValue("2026-11-05T09:59");
+    expect(await (await page.request.get("/api/v1/patient/reports")).json()).toEqual([]);
+    await page.unroute("**/api/v1/patient/reports");
+    await page.getByLabel("发生时间（北京时间）").fill("");
     const submissionKeys: string[] = [];
     await page.route("**/api/v1/patient/reports", async (route) => {
       if (route.request().method() !== "POST") { await route.continue(); return; }
@@ -171,7 +212,7 @@ test("synthetic patient sees only own portal and loses access after binding revo
         await route.fulfill({ status: 503, contentType: "application/json", body: '{}' });
       } else await route.continue();
     });
-    await page.getByRole("button", { name: "保存记录", exact: true }).click();
+    await page.getByRole("button", { name: "重试保存", exact: true }).click();
     await expect(page.getByLabel("发生时间（北京时间）")).toBeFocused();
     await expect(page.getByText("请选择有效的发生日期和时间（北京时间）。", { exact: true })).toBeVisible();
     expect(submissionKeys).toHaveLength(0);
@@ -180,13 +221,15 @@ test("synthetic patient sees only own portal and loses access after binding revo
     await page.getByLabel("实际时长（分钟，可留空表示未知）").fill("12");
     await page.getByLabel("不适情况").selectOption("reported");
     await page.getByLabel("不适描述").fill("合成演示不适描述");
-    await page.getByRole("button", { name: "保存记录" }).click();
+    await page.getByRole("button", { name: "重试保存", exact: true }).click();
     await expect(page.getByRole("button", { name: "重试保存", exact: true })).toBeVisible();
+    await expect(analysis.getByText("本次摘要已随反馈保存。", { exact: true })).toHaveCount(0);
     await expect(page.getByLabel("不适描述")).toHaveValue("合成演示不适描述");
     await expect(page.getByText(/合成记录已保存/)).toHaveCount(0);
     expect(submissionKeys).toHaveLength(1);
     await page.getByRole("button", { name: "重试保存", exact: true }).click();
     await expect(page.getByText(/合成记录已保存/)).toBeVisible();
+    await expect(analysis.getByText("本次摘要已随反馈保存。", { exact: true })).toBeVisible();
     await expect(page.getByText(/有未保存的反馈内容/)).toHaveCount(0);
     expect(submissionKeys).toHaveLength(2);
     expect(submissionKeys[1]).toBe(submissionKeys[0]);

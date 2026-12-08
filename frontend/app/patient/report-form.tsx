@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { postIntake } from "../../lib/intake";
 import { activityText, discomfortText, poseCountsText, type PatientPoseCounts, type PatientReport } from "../../lib/patient-reports";
+import NetworkNotice from "./network-notice";
 import RetryPatientHomeButton from "./retry-button";
 import { useFeedbackLeaveWarning } from "./feedback-leave-guard";
 
@@ -220,6 +221,7 @@ function EditablePatientReports({ initialReports, publicationVersion, poseSummar
   </div>;
 
   return <>
+      <NetworkNotice failed={failedStatus !== null && failedStatus >= 500} />
       <form ref={formRef} noValidate aria-busy={pending} onSubmit={submit} onChange={(event) => {
         if (busy.current) return;
         key.current = "";

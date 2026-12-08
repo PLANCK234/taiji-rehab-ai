@@ -316,3 +316,47 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 - 实现：患者 `task-feedback.tsx` / `journey.tsx` / `report-form.tsx`，复用 `pose-camera.tsx`。
 - 测试：`task-feedback.test.tsx`、`report-form.test.tsx`、`feedback-leave-guard.test.tsx` 与实际 `e2e/patient.real.ts`；[合并证据](testing/PR9-MAIN-INTEGRATION.md)。
 - 原个人 DEMO-V2-38/39/40/41 改记44/45/46/47；证据文件名保留。团队38～41保持原义。
+
+## 2026-12-08 DEMO-V2-72 / AT-PAT-10
+
+`frontend/app/patient/journey.tsx` / `teaching-player.tsx`：跳过与当前片段结束衔接、可关闭、草稿/摄像头边界；组件与播放器测试覆盖失败/后台/其他步骤；`e2e/journey.real.ts`覆盖无视频跳过、320/390视口和草稿；`e2e/teaching.preview.ts`覆盖真实媒体ended、13片读取与权限。完整结果见[验证记录](testing/PATIENT-CONTINUOUS-FLOW.md)。
+
+## DEMO-V2-73 第一阶段 / AT-PAT-11
+
+`preparation-framing.ts`纯分类/稳定控制，`use-preparation-framing.ts`模型生命周期/故障重试/停滞保护，`camera-preview.tsx`文字状态；`task-feedback.tsx`透传原型开关。纯逻辑及hook测试覆盖低置信/越界/未知、稳定与撤回、迟到关闭、故障重试；`e2e/journey.real.ts`使用合成黑画面及真实模型验证故障恢复、未检出、切步停止且无写入。见[证据](testing/PREPARATION-FRAMING.md)。
+
+## DEMO-V2-73 第二阶段 / AT-PAT-12
+
+`local-speech.ts`筛选/限频/队列取消，`preparation-speech.tsx`默认关闭、声音列表/降级和生命周期；接入准备状态的同一文字。单测及`journey.real.ts`覆盖启用/重播/取消和仅本机声音；浏览器使用模拟语音接口、不声称真实听感。详见[验证](testing/PREPARATION-SPEECH.md)。
+
+## DEMO-V2-73 第三阶段 / AT-PAT-13
+
+`preparation-framing.ts`按可信图像范围及显示镜像推导单一提示；`use-preparation-framing.ts`镜像变更立即撤回旧方向并重建稳定检测；`camera-preview.tsx`显示固定方向标记和镜像开关。合成关键点覆盖左右/镜像/占比/上下/遮挡/异常及抖动，隔离浏览器覆盖真实模型空画面、镜像CSS与保留流、语音和零训练写入；见[验证](testing/PREPARATION-GUIDANCE.md)。用户已确认第二阶段真实语音正常，未声称本轮真人方向或手机完成。
+
+AT-PAT-13可读性：`camera-preview.module.css` / `camera-preview.tsx`使用画面两侧居中、箭头及24–48px对比标记；既有`journey.real.ts`增加桌面／390px字号、边距和中央空间检查及合成预览截图。见[记录](testing/PREPARATION-GUIDANCE.md)。
+
+## DEMO-V2-74 / AT-PAT-14
+
+`use-local-camera.ts`公开当前可用流；`journey.tsx`限制共享步骤与取消等待，`camera-preview.tsx`支持共享所有者；`pose-camera.tsx`接续预览而不自动开始，独立计数与幂等释放。`camera-handoff.test.tsx`11项边界测试、既有`patient.real.ts`校验同一轨道／一次申请／镜像／显式开始并回归反馈，见[验证](testing/PATIENT-CAMERA-HANDOFF.md)与[ADR-0029](decisions/0029-patient-camera-handoff.md)。
+
+## DEMO-V2-75 / AT-PAT-15
+
+training-analysis.tsx与样式展示计数和取景提示，TaskFeedback分离结果／待提交状态并保留表单；PoseCamera明确结束回传零采样仅用于本机说明。18项新增单测及既有patient.real.ts覆盖结束／重新取景／390px布局／失败重试／保存状态；见[验证](testing/PATIENT-TRAINING-ANALYSIS.md)与[ADR-0030](decisions/0030-patient-post-training-analysis.md)。不产生动作评分或临床建议。
+
+## DEMO-V2-76 / AT-PAT-16
+
+patient_mobile_gateway.py／4项安全回归、固定Caddy及仓库外证书；实际TLS登录200／匿名401／Origin与CSRF403／退出204，Cookie Secure且HTTP不发送、HTTP应用及私钥404。反馈条数保持，手机结论待用户；见[证据](operations/PATIENT-MOBILE-GATEWAY.md)与[ADR-0031](decisions/0031-lan-only-mobile-test-gateway.md)。
+
+| AT-PAT-17 | DEMO-V2-77 | 任务动作试播筛选与缺失／歧义 | teaching-action-links / teaching-player测试 | [验证](testing/PATIENT-TASK-VIDEOS.md) |
+
+DEMO-V2-78的接口缺口、待确认字段及双端检查表见[接入材料](product/PATIENT-AI-INTEGRATION.md)，不是已实现评分证据。
+
+2026-12-08：AT-PAT-18 / DEMO-V2-79：teaching.preview.ts真实素材／视口／触控尺寸验证，见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+AT-PAT-19 / DEMO-V2-80：use-preparation-framing超时／重试／迟到释放测试与摄像头恢复说明；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+AT-PAT-20 / DEMO-V2-81：NetworkNotice及report-form离线／在线同键手动重试；浏览器覆盖写入前／后两种传输失败。见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+AT-PAT-21 / DEMO-V2-82：patient-readback.preview.ts核对当前合成反馈双端API及界面、患者403，业务写入0；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+2026-12-08：DEMO-V2-83使用用户在本聊天2026-12-08明确确认的09／11映射，teaching-action-links.test.ts覆盖同名任务与反序素材；不变更正式视频审核。

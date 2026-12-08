@@ -82,3 +82,45 @@ it("replays from zero only after the user requests it", async () => {
   expect(video.currentTime).toBe(0);
   expect(play).toHaveBeenCalledOnce();
 });
+
+it("does not advance while the document is hidden", () => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const ended = vi.fn();
+  render(<TeachingPlayer videos={videos} active onEnded={ended} />);
+  vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  fireEvent.ended(screen.getByLabelText("起势教学视频"));
+  expect(ended).not.toHaveBeenCalled();
+});
+
+it("defaults to task clips, explicitly lists missing material and permits browsing all trials", () => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  render(<TeachingPlayer videos={videos} active taskActions={[{ code: "SYN-24-02", title: "左右野马分鬃" }, { code: "SYN-24-09", title: "单鞭" }]} />);
+  expect(screen.getByLabelText("野马分鬃教学视频")).toBeTruthy();
+  expect(screen.queryByLabelText("起势教学视频")).toBeNull();
+  expect(screen.getByText(/以下动作暂无唯一对应素材：单鞭/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "查看全部试用素材" }));
+  expect(screen.getByLabelText("起势教学视频")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "仅看本次任务试播" }));
+  expect(screen.getByLabelText("野马分鬃教学视频")).toBeTruthy();
+  expect(play).not.toHaveBeenCalled();
+});
+
+it("does not silently play unrelated clips when all task material is missing", () => {
+  render(<TeachingPlayer videos={videos} active taskActions={[{ code: "SYN-24-09", title: "单鞭" }]} />);
+  expect(screen.queryByLabelText("起势教学视频")).toBeNull();
+  expect(screen.getByText("本次任务暂无可关联试播，可跳过教学进入准备。")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "查看全部试用素材" }));
+  expect(screen.getByLabelText("起势教学视频")).toBeTruthy();
+});
+
+it("pauses detached media on unmount and ignores an old replay rejection", async () => {
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  let reject!: (reason: Error) => void;
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockReturnValue(new Promise((_, fail) => { reject = fail; }));
+  const view = render(<TeachingPlayer videos={videos} active />);
+  fireEvent.click(screen.getByRole("button", { name: "从头重播" }));
+  view.unmount();
+  expect(pause).toHaveBeenCalled();
+  await act(async () => { reject(new Error("detached")); });
+});
