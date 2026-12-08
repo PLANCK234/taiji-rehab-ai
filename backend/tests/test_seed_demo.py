@@ -133,3 +133,23 @@ def test_seed_opt_in_admin_and_preserves_revoked_staff_scope(monkeypatch) -> Non
         assert db.get(ParticipantAssignment, (ids[0], ids[2])) is None
         assert db.scalar(select(User).where(User.email == "demo-admin@example.org")) is not None
     engine.dispose()
+
+
+def test_local_seed_accepts_short_password_but_not_empty(monkeypatch) -> None:
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    monkeypatch.setattr(seed_demo, "get_engine", lambda: engine)
+    monkeypatch.setenv("APP_ENV", "local")
+    monkeypatch.setenv("ALLOW_SYNTHETIC_ONLY", "true")
+    monkeypatch.setenv("DEMO_PASSWORD", "   ")
+    with pytest.raises(RuntimeError, match="DEMO_PASSWORD"):
+        seed_demo.main()
+    monkeypatch.setenv("DEMO_PASSWORD", "123")
+    seed_demo.main()
+    with Session(engine) as db:
+        user = db.scalar(select(User).where(User.email == "demo-clinician-a@example.org"))
+        assert password_hash.verify("123", user.password_hash)

@@ -21,7 +21,7 @@
 
 ## 快速启动
 
-需要 Docker Desktop。复制 `.env.example` 为 `.env`，把 `SESSION_SECRET`（≥32 字符）和 `DEMO_PASSWORD`（≥12 字符）改成本机随机值。
+需要 Docker Desktop。复制 `.env.example` 为 `.env`，把 `SESSION_SECRET`（≥32 字符）改成本机随机值；`DEMO_PASSWORD` 是本机演示账号密码，本机可以用简单好记的值（如 `123`），共享或部署环境不要这样做。
 
 ```powershell
 Copy-Item .env.example .env

@@ -39,8 +39,10 @@ def main() -> None:
         raise RuntimeError("demo seed is restricted to synthetic local mode")
     password = os.environ.get("DEMO_PASSWORD", "")
     reset_password = os.environ.get("RESET_DEMO_PASSWORD") == "true"
-    if len(password) < 12:
-        raise RuntimeError("set DEMO_PASSWORD to a local-only value of at least 12 characters")
+    # The seed only ever runs in synthetic local mode (checked above), so any non-empty
+    # local password is accepted for convenience; shared environments never run it.
+    if not password.strip():
+        raise RuntimeError("set DEMO_PASSWORD to a local-only value")
     with Session(get_engine()) as db, db.begin():
         studies = {}
         for code in ("SYN-STUDY-A", "SYN-STUDY-B"):
