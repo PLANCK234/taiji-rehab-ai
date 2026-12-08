@@ -30,13 +30,13 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
 
   return <AppShell user={user}>
     <Crumbs items={[{ href: "/workspace", label: "研究工作台" }, { href: participantHref, label: participant?.study_code ?? "编号对象" }, { label: "人工评估" }]} />
-    <p style={{ marginTop: -6 }}><Link href={participantHref}>← 返回编号对象</Link></p>
+    <Link className="back-link" href={participantHref}>← 返回编号对象</Link>
     <PageHeader eyebrow="人工 SPPB 评估" title={assessment.visit_kind === "baseline" ? "基线评估" : "复评记录"}
       sub={<span className="row" style={{ gap: 6 }}>
-        <Badge tone={confirmed ? "jade" : "amber"}>{confirmed ? "已确认" : "草稿"}</Badge>
+        <Badge tone={confirmed ? "success" : "warn"}>{confirmed ? "已确认" : "草稿"}</Badge>
         <span className="muted">当前版本 {current.revision_no} · {confirmed ? "已确认记录" : "草稿"}</span>
       </span>}
-      actions={confirmed ? <Link className="btn" href={`${participantHref}/demo`}>查看 Demo 训练方案 →</Link> : undefined} />
+      actions={confirmed ? <Link className="btn" href={`${participantHref}/demo`}>查看演示训练方案 →</Link> : undefined} />
 
     <div className="grid-main">
       <div className="stack">
@@ -70,9 +70,9 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
           ? <AssessmentEditor assessmentId={assessment.id} participantId={assessment.participant_id} current={current}
             canWrite={can.write(user.role)} canConfirm={can.confirm(user.role)} />
           : <Notice tone="warn"><span role="status">当前没有有效模拟同意；评估修改与确认已关闭。</span></Notice>}
-        <Card title="Demo 分级规则" id="rule-heading" sub="demo-rule-v1 · 仅用于演示，不是获批的临床分级">
+        <Card title="演示分级规则" id="rule-heading" sub="demo-rule-v1 · 仅用于演示，不是获批的临床分级">
           <table>
-            <thead><tr><th>SPPB 总分</th><th>Demo 等级</th><th>演示模式</th></tr></thead>
+            <thead><tr><th>SPPB 总分</th><th>演示等级</th><th>演示模式</th></tr></thead>
             <tbody>{RULE.map(([range, grade, mode]) => <tr key={range}><td>{range}</td><td>{grade}</td><td>{mode}</td></tr>)}</tbody>
           </table>
           <p className="note" style={{ marginTop: 10 }}>缺失或无效记录确认后不产生自动分级。</p>

@@ -1,7 +1,5 @@
 import type { PatientClinicalPlan } from "../lib/clinical";
-import { unitNames } from "../lib/clinical";
-
-const doseNames: Record<string, string> = { duration: "训练时长", frequency: "每周频次", amplitude: "动作幅度", knee_flexion: "屈膝角度", turn_speed: "转身速度" };
+import { doseNames, unitNames } from "../lib/clinical";
 
 export default function ClinicalPlanCard({ value }: { value: PatientClinicalPlan | null }) {
   if (value === null) return <section aria-label="研究方案读取"><h3>研究方案</h3><p>方案暂时无法读取，请刷新后重试。</p></section>;

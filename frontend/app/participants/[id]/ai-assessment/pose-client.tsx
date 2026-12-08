@@ -242,10 +242,10 @@ export default function PoseClient({ participantId, initialHistory, initialMeasu
   const deg = (value: number | null | undefined) => value == null ? "未知" : `${value}°`;
   const decisionText = !latestDecision ? "待人工审核" : latestDecision === "accepted_observations" ? "观察指标已复核"
     : latestDecision === "modified_observations" ? "观察指标已修正复核" : latestDecision === "needs_retake" ? "复核要求重录" : "复核已拒绝";
-  const decisionTone = !latestDecision ? "badge-amber" : latestDecision.endsWith("observations") ? "badge-jade" : "badge-red";
+  const decisionTone = !latestDecision ? "badge-warn" : latestDecision.endsWith("observations") ? "badge-success" : "badge-danger";
   return <>
     <section className="card" aria-labelledby="capture-heading">
-      <div className="card-head"><h2 id="capture-heading">1. 视频与人体骨架</h2><span className="badge badge-jade">本机推理 · 原视频不上传</span></div>
+      <div className="card-head"><h2 id="capture-heading">1. 视频与人体骨架</h2><span className="badge badge-primary">本机推理 · 原视频不上传</span></div>
       <div className="grid-2">
         <div className="video-stage">
           <video ref={video} muted playsInline controls={!busy && !running}

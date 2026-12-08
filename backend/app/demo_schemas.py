@@ -47,12 +47,21 @@ class DemoRunView(BaseModel):
     training_session_id: uuid.UUID | None
 
 
+class DemoRecentRuns(BaseModel):
+    """Counts of persisted Demo runs started within the trailing window (not a dose)."""
+
+    window_days: int
+    started: int
+    completed: int
+
+
 class DemoPlanView(BaseModel):
     participant_id: uuid.UUID
     marker: Literal["DEMO_ONLY"] = "DEMO_ONLY"
     grade: DemoGradeView | None
     actions: list[DemoActionView]
     current_run: DemoRunView | None
+    recent_runs: DemoRecentRuns
 
 
 class DemoStep(BaseModel):

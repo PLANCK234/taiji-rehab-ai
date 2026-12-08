@@ -27,9 +27,9 @@ export default async function TrainingPage({ params }: { params: Promise<{ id: s
 
   return <AppShell user={user}>
     <Crumbs items={[{ href: "/workspace", label: "研究工作台" }, { href: `/participants/${id}`, label: participant?.study_code ?? "编号对象" }, { label: "训练记录" }]} />
-    <p style={{ marginTop: -6 }}><Link href={`/participants/${id}`}>← 返回对象记录</Link></p>
+    <Link className="back-link" href={`/participants/${id}`}>← 返回对象记录</Link>
     <PageHeader eyebrow="训练观察" title={session.action_label}
-      sub={<span className="row" style={{ gap: 6 }}><Badge tone={session.completion_status === "completed" ? "jade" : "amber"}>{completionNames[session.completion_status]}</Badge>
+      sub={<span className="row" style={{ gap: 6 }}><Badge tone={session.completion_status === "completed" ? "success" : "warn"}>{completionNames[session.completion_status]}</Badge>
         <span className="muted">{formatDateTime(session.session_at)}（北京时间） · 时长：{session.actual_minutes === null ? "未记录" : `${session.actual_minutes} 分钟`}</span></span>} />
     <div className="grid-main">
       <Card title="训练后反馈" id="feedback-heading" sub="每次修改追加一个版本；留空的项目保持“未记录”。">

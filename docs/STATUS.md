@@ -29,6 +29,7 @@ DEMO-V2-72 DONE：个人分支实现教学跳过及当前片段结束进入准�
 DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人工指定起点、修正/重测并保留独立版本；含数据库持久化、分页、失败重试和冲突恢复。[接口证据](testing/SPPB_SERVICE_VALIDATION.md) / [网页证据](testing/SPPB_UI_VALIDATION.md)。[PR #11](https://github.com/PLANCK234/taiji-rehab-ai/pull/11)现已含67范围更新并转为可审核，尚未合并；新提交CI不以旧基线代替。现有运行没有量表分或评估草稿副作用。
 
 DEMO-V2-86（分支 `worktree-agent-aced73ee33b43b8f4`，基于 `feat/human-ui-miniprogram-pose`）：新增迁移 `0026_api_bearer_tokens`（只在隔离测试库应用），后端 Bearer 令牌与手机聚合接口、`miniprogram/` 首版；验证见 [TRACEABILITY](TRACEABILITY.md) AT-MP-01。
+DEMO-V2-87 DONE（本地，2026-12-08）：全站改为明亮医疗蓝设计令牌（[设计系统](product/DESIGN_SYSTEM.md)，含 rpx 换算）；方案页按“今日太极训练”样稿重做（等级胶囊/重新测试/统计格/今日动作组合/完整处方/训练打卡 + 搜索/等级标签/分类栏/动作卡）；所有写操作统一有按下态、处理中转圈、顶部进度条和服务器确认后的提示条。剂量未配置显示“未设定”，7天完成率来自新增 `recent_runs`（无数据“—”）。验证：前端 164 tests/42 files，后端 140 passed/9 skipped，真实浏览器 26 passed。
 
 ## 能做什么（合成数据 Demo）
 

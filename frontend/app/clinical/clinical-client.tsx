@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { errorText } from "../../lib/api";
 import type { AssignedStudy } from "../../lib/auth";
-import { emptyPolicy, performanceText, pretty, readClinical, simulationPolicy, unitNames, writeClinical } from "../../lib/clinical";
+import { codeLabel, doseNames, emptyPolicy, evidenceNames, originNames, performanceText, pretty, readClinical, simulationPolicy, unitNames, writeClinical } from "../../lib/clinical";
 import type { ClinicalDecision, ClinicalWorkspace, DecisionPage, Performance, PolicyConfig } from "../../lib/clinical";
 import { formatDateTime } from "../../lib/format";
 import type { CodedParticipant } from "../../lib/intake";
@@ -153,7 +153,7 @@ export default function ClinicalClient({ studies, participants, initial, canEdit
           })}>保存新参数版本</button>
         </fieldset>}
         <ul className="list">{data.policies.map(p => <li key={p.id}><span className="main"><strong>参数版本 {p.revision_no} · {p.config.title}</strong>
-          <small>{formatDateTime(p.created_at)}（北京时间） · {p.config.origin} · {p.configuration_errors.join("；") || "配置完整"}</small></span>
+          <small>{formatDateTime(p.created_at)}（北京时间） · {originNames[p.config.origin] ?? p.config.origin} · {p.configuration_errors.join("；") || "配置完整"}</small></span>
           {canEdit && <div className="button-row"><button type="button" className="btn-secondary" disabled={busy} onClick={() => setConfigText(pretty(p.config))}>载入此版本编辑</button>
             <button type="button" disabled={busy || p.configuration_errors.length > 0} onClick={() => void run(() => change({ policy_id: p.id }, "activate"))}>启用版本 {p.revision_no}</button>
             {p.id === active?.id && <button type="button" className="btn-secondary" disabled={busy} onClick={() => void run(() => change({ policy_id: p.id }, "withdraw"))}>撤回生效版本</button>}</div>}</li>)}</ul>
@@ -181,11 +181,11 @@ export default function ClinicalClient({ studies, participants, initial, canEdit
       </fieldset>
       {selected && <div role="region" aria-label="当前AI方案"><h3>方案结果：{selected.result.status === "generated" ? "已生成" : selected.result.status === "blocked" ? "条件冲突" : "待补充"}</h3>
         <p>评分 {selected.result.score ?? "未知"} · {selected.result.score_type === "sppb_total" ? "功能等级" : "动作质量等级"} {selected.result.functional_level ?? selected.result.quality_grade ?? "未知"} · 阶段 {selected.result.stage ?? "待配置"}</p>
-        <p>{selected.result.evidence_type} · {selected.result.origin} · 参数 {selected.policy_id}</p>
+        <p>依据：{codeLabel(evidenceNames, selected.result.evidence_type)} · {originNames[selected.result.origin] ?? selected.result.origin} · 参数版本编号 {selected.policy_id.slice(0, 8)}</p>
         {selected.result.model_comparison && <p>模型对照：{selected.result.model_comparison.mode === "shadow" ? "影子比较，保留专家顺序" : "按候选模型排序"} · 专家默认 {selected.result.model_comparison.expert_default ?? "无"} · 候选优选 {selected.result.model_comparison.candidate_first ?? "无"} · {selected.result.model_comparison.horizon_days}天结局</p>}
         {selected.result.reasons.map(r => <p key={r}>{r}</p>)}
         {selected.result.selected_plan && <><strong>{selected.result.selected_plan.title}</strong><ul>{selected.result.selected_plan.actions.map(a => <li key={a}>{a}</li>)}</ul>
-          <ul>{Object.entries(selected.result.selected_plan.doses).map(([key, dose]) => <li key={key}>{key}：{dose.value} {unitNames[dose.unit] ?? dose.unit} · 配置范围 {dose.lower}–{dose.upper}</li>)}</ul></>}
+          <ul>{Object.entries(selected.result.selected_plan.doses).map(([key, dose]) => <li key={key}>{doseNames[key] ? `${doseNames[key]} ` : ""}{key}：{dose.value} {unitNames[dose.unit] ?? dose.unit} · 配置范围 {dose.lower}–{dose.upper} {unitNames[dose.unit] ?? dose.unit}</li>)}</ul></>}
         {canEdit && selected.result.status === "generated" && <fieldset disabled={busy}>
           <label htmlFor="clinical-override-plan">人工选择模板</label><select id="clinical-override-plan" value={overrideCode} onChange={e => {
             setOverrideCode(e.target.value); const p = selected.result.plans.find(p => p.code === e.target.value);
@@ -201,7 +201,7 @@ export default function ClinicalClient({ studies, participants, initial, canEdit
           <button type="button" className="btn-secondary" onClick={() => void run(() => change({ decision_id: selected.id }, "withdraw"))}>撤回当前方案</button>
         </fieldset>}
       </div>}
-      <h3>对象方案历史</h3><ul className="list">{decisions.map(d => <li key={d.id}><span className="main"><strong>{d.result.selected_plan?.title ?? "尚无匹配方案"}</strong><small>{d.result.evidence_type} · {formatDateTime(d.created_at)}</small></span>
+      <h3>对象方案历史</h3><ul className="list">{decisions.map(d => <li key={d.id}><span className="main"><strong>{d.result.selected_plan?.title ?? "尚无匹配方案"}</strong><small>{evidenceNames[d.result.evidence_type] ?? d.result.evidence_type} · {formatDateTime(d.created_at)}</small></span>
         <button type="button" className="btn-secondary" disabled={busy} onClick={() => showDecision(d)}>打开方案记录</button></li>)}</ul></section>
       {canEdit && <section className="card"><h2>3. 训练结局回归</h2><p className="note">从已确认的基线与复评构造客观变化量。先添加不同对象的样本；至少3个对象，按指定随访时窗训练并保留测试集。默认84天来自批件12周研究设计，可按实际协议修改。</p>
         <fieldset disabled={busy}><div className="grid-2"><div><label htmlFor="clinical-baseline">训练基线记录</label><select id="clinical-baseline" value={baselineId} onChange={e => setBaselineId(e.target.value)}><option value="">请选择</option>{valid.map(a => <option key={a.current.id} value={a.current.id}>{a.current.raw_value}分 · {formatDateTime(a.current.performed_at)}</option>)}</select></div>

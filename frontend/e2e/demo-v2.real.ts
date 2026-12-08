@@ -183,7 +183,7 @@ test("DEMO-V2: score 8, action library, run feedback and refresh persistence", a
   await expect(page.getByRole("dialog")).toContainText("简化云手");
   await page.getByRole("dialog").getByRole("button", { name: "关闭" }).click();
   await page.getByLabel("搜索动作").fill("");
-  await page.getByLabel("演示等级").selectOption("III");
+  await page.getByRole("group", { name: "演示等级" }).getByRole("button", { name: "III级", exact: true }).click();
   await expect(page.locator(".action-card")).toHaveCount(4);
   await page.getByRole("button", { name: "开始训练" }).click();
   await expect(page.getByRole("heading", { name: "本次训练", exact: true })).toBeVisible();

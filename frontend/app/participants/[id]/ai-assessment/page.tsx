@@ -26,9 +26,9 @@ export default async function AiAssessmentPage({ params }: { params: Promise<{ i
   const granted = consent?.state === "granted";
   return <AppShell user={user}>
     <Crumbs items={[{ href: "/workspace", label: "研究工作台" }, { href: `/participants/${id}`, label: participant.study_code }, { label: "AI 动作评估" }]} />
-    <p style={{ marginTop: -6 }}><Link href={`/participants/${id}`}>← 返回编号对象</Link></p>
-    <PageHeader eyebrow={`AI Pose · ${participant.study_code}`} title="AI 视频动作评估"
-      sub="MediaPipe 在浏览器本地识别 33 个关键点，后端计算关节角度、躯干姿态与重心移动，再由工作人员复核。" />
+    <Link className="back-link" href={`/participants/${id}`}>← 返回编号对象</Link>
+    <PageHeader eyebrow={`AI 动作评估 · ${participant.study_code}`} title="AI 视频动作评估"
+      sub="在本机浏览器识别 33 个人体关键点（原视频不上传），服务器计算关节角度、躯干姿态与重心移动，再由工作人员复核。" />
     <section className="card" aria-label="AI 评估流程" style={{ marginBottom: 18 }}>
       <FlowSteps label="AI 评估流程" steps={[
         { label: "选择素材", state: "todo" }, { label: "本机识别骨架", state: "todo" },

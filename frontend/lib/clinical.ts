@@ -36,6 +36,11 @@ const boundedFetch: typeof fetch = (input, init) => {
 export const readClinical = <T>(path: string) => apiGet<T>(path, "", boundedFetch, "");
 export const writeClinical = <T>(path: string, body: object, key: string) => apiSend<T>(path, body, { key, fetcher: boundedFetch });
 export const pretty = (value: unknown) => JSON.stringify(value, null, 2);
+export const doseNames: Record<string, string> = { duration: "训练时长", frequency: "每周频次", amplitude: "动作幅度", knee_flexion: "屈膝角度", turn_speed: "转身速度" };
+export const originNames: Record<string, string> = { SIMULATION: "合成配置", EXPERT_CONFIGURED: "专家配置" };
+export const evidenceNames: Record<string, string> = { CLINICAL_RULE: "专家规则自动生成", MODEL_CANDIDATE: "候选模型建议", HUMAN_CONFIRMATION: "人员已确认", DEMO_RULE: "演示规则" };
+/** Chinese label first, original code kept in parentheses for traceability. */
+export const codeLabel = (names: Record<string, string>, code: string) => names[code] ? `${names[code]}（${code}）` : code;
 export const unitNames: Record<string, string> = { minutes: "分钟", seconds: "秒", degrees: "度", degrees_per_second: "度/秒", repetitions: "次", per_week: "次/周" };
 export function emptyPolicy(): PolicyConfig {
   return { title: "新专家配置", origin: "EXPERT_CONFIGURED", source_reference: "CKLL-20260904；具体参数来源待填写",

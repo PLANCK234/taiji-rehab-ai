@@ -1041,13 +1041,17 @@
             "format": "uuid",
             "title": "Participant Id",
             "type": "string"
+          },
+          "recent_runs": {
+            "$ref": "#/components/schemas/DemoRecentRuns"
           }
         },
         "required": [
           "participant_id",
           "grade",
           "actions",
-          "current_run"
+          "current_run",
+          "recent_runs"
         ],
         "title": "DemoPlanView",
         "type": "object"
@@ -1415,6 +1419,30 @@
           "participant_id"
         ],
         "title": "DemoProfileView",
+        "type": "object"
+      },
+      "DemoRecentRuns": {
+        "description": "Counts of persisted Demo runs started within the trailing window (not a dose).",
+        "properties": {
+          "completed": {
+            "title": "Completed",
+            "type": "integer"
+          },
+          "started": {
+            "title": "Started",
+            "type": "integer"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "started",
+          "completed"
+        ],
+        "title": "DemoRecentRuns",
         "type": "object"
       },
       "DemoRunView": {

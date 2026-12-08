@@ -129,7 +129,7 @@ export default function CreateParticipantForm({ studies, canConfirm = false }: {
     }, crypto.randomUUID(), document.cookie, "PUT");
     if (!measured.value) return recover(assessmentPath, "assessment", "评估草稿已创建。请打开原评估，核对总分是否已保存。");
     if (!canConfirm) { router.push(assessmentPath); return; }
-    setProgress("正在确认并生成 Demo 分级…");
+    setProgress("正在确认并生成演示分级…");
     const confirmed = await writeAssessment<AssessmentRevision>(`${assessmentPath}/confirm`,
       { expected_revision: measured.value.revision_no }, crypto.randomUUID(), document.cookie);
     if (!confirmed.value) return recover(assessmentPath, "assessment", "总分草稿已保存。请打开原评估，核对当前确认状态后继续。");

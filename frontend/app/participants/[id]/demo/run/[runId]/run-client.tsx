@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { type FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import PendingButton from "../../../../../../components/pending-button";
 import { Notice } from "../../../../../../components/ui";
 import { demoError, runStatusNames, writeDemo, type DemoAction, type DemoRun } from "../../../../../../lib/demo";
 import { formatDateTime } from "../../../../../../lib/format";
+import { useAction } from "../../../../../../lib/use-action";
 import FeedbackForm from "../../../training/[sessionId]/feedback-form";
 import DemoVideo from "../../demo-video";
 
@@ -17,7 +19,8 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
   run: DemoRun; actions: DemoAction[]; feedbackCount: number; canWrite: boolean;
 }) {
   const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const { pending, run: runAction } = useAction();
+  const [busyAction, setBusyAction] = useState("");
   const [error, setError] = useState("");
   const [confirmStop, setConfirmStop] = useState(false);
   const [minutes] = useState(() => elapsedMinutes(run.started_at));
@@ -27,13 +30,15 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
   const percent = run.action_ids.length ? Math.round((run.current_index + 1) / run.action_ids.length * 100) : 0;
   const nameOf = (id: string) => actions.find(item => item.id === id)?.name ?? id;
 
-  async function call(path: string, body: object = {}) {
-    setPending(true); setError("");
-    const result = await writeDemo<DemoRun>(`/demo-runs/${run.id}/${path}`, body, document.cookie);
-    setPending(false);
+  async function call(path: string, body: object = {}, feedback?: string, label = path) {
+    setError(""); setBusyAction(label);
+    const result = await runAction(() => writeDemo<DemoRun>(`/demo-runs/${run.id}/${path}`, body, document.cookie, undefined, feedback));
+    setBusyAction("");
+    if (!result) return;
     if (result.value) router.refresh(); else setError(demoError(result.status));
   }
-  const step = (action: "pause" | "resume" | "next" | "previous") => call("step", { action, expected_status: run.status });
+  const stepText = { pause: "暂停成功，可随时继续", resume: "恢复训练成功", next: "切换到下一个动作", previous: "回到上一个动作" };
+  const step = (action: "pause" | "resume" | "next" | "previous") => call("step", { action, expected_status: run.status }, stepText[action], action);
 
   function end(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,30 +48,30 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
       actual_minutes: Number(form.get("actual_minutes")),
       completion_status: form.get("completion_status"), notes: String(form.get("notes") ?? "").trim() || null,
       completed_action_ids: completed.length ? completed : null,
-    });
+    }, "训练时间已记录，请填写反馈", "end");
   }
 
   return <div className="demo-layout">
     <div className="stack">
       <section className="card hero run-now">
         <div className="row between">
-          <span className="eyebrow" style={{ color: "#f1c27d" }}>{runStatusNames[run.status]} · {run.current_index + 1} / {run.action_ids.length}</span>
+          <span className="eyebrow">{runStatusNames[run.status]} · 第 {run.current_index + 1} / {run.action_ids.length} 个动作</span>
           <span className="note">开始于 {formatDateTime(run.started_at)}</span>
         </div>
-        <div className="progress" style={{ marginTop: 12 }} aria-hidden="true"><span style={{ width: `${percent}%` }} /></div>
+        <div className="progress" style={{ marginTop: 12 }} role="progressbar" aria-label="动作进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}><span style={{ width: `${percent}%` }} /></div>
         <h2>{current?.name ?? "动作资料暂不可用"}</h2>
-        <p style={{ color: "#dbe9e3" }}>{current?.explanation}</p>
+        <p className="plan-desc">{current?.explanation}</p>
         {current && <DemoVideo action={current} />}
         {current && live && <ol className="run-steps">{current.steps.map((text, index) => <li key={index}>{text}</li>)}</ol>}
         {canWrite && live && <div className="button-row" style={{ marginTop: 18 }}>
-          <button type="button" className="btn-secondary" disabled={pending || run.current_index === 0 || run.status !== "in_progress"} onClick={() => step("previous")}>上一动作</button>
+          <PendingButton className="btn-secondary" pending={busyAction === "previous"} disabled={pending || run.current_index === 0 || run.status !== "in_progress"} onClick={() => step("previous")}>上一动作</PendingButton>
           {run.status === "in_progress"
-            ? <button type="button" disabled={pending} onClick={() => step("pause")}>暂停</button>
-            : <button type="button" disabled={pending} onClick={() => step("resume")}>继续</button>}
-          <button type="button" className="btn-secondary" disabled={pending || run.current_index >= run.action_ids.length - 1 || run.status !== "in_progress"} onClick={() => step("next")}>下一动作</button>
+            ? <PendingButton pending={busyAction === "pause"} disabled={pending} onClick={() => step("pause")}>暂停</PendingButton>
+            : <PendingButton pending={busyAction === "resume"} disabled={pending} onClick={() => step("resume")}>继续</PendingButton>}
+          <PendingButton className="btn-secondary" pending={busyAction === "next"} disabled={pending || run.current_index >= run.action_ids.length - 1 || run.status !== "in_progress"} onClick={() => step("next")}>下一动作</PendingButton>
           <span className="spacer" />
           {confirmStop ? <>
-            <button type="button" className="btn-danger" disabled={pending} onClick={() => void call("stop")}>确认中止</button>
+            <PendingButton className="btn-danger" pending={busyAction === "stop"} disabled={pending} onClick={() => void call("stop", {}, "训练中止成功，时长保持未记录")}>确认中止</PendingButton>
             <button type="button" className="btn-secondary" disabled={pending} onClick={() => setConfirmStop(false)}>取消</button>
           </> : <button type="button" className="btn-secondary" disabled={pending} onClick={() => setConfirmStop(true)}>中止训练</button>}
         </div>}
@@ -76,7 +81,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
           <p>实际完成动作：{run.completed_action_ids === null ? "未记录" : run.completed_action_ids.length ? run.completed_action_ids.map(nameOf).join("、") : "明确记录为 0 个"}</p>
           <div className="button-row">
             <Link className="btn" href={`/participants/${run.participant_id}/training/${run.training_session_id}`}>查看训练记录</Link>
-            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始 Demo 训练</Link>
+            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始演示训练</Link>
           </div>
         </div>}
         {run.status === "stopped" && <div style={{ marginTop: 12 }}>
@@ -84,7 +89,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
           <div className="button-row">
             <Link className="btn" href={`/participants/${run.participant_id}/training/${run.training_session_id}`}>查看/补录训练反馈</Link>
             <Link className="btn btn-secondary" href={`/participants/${run.participant_id}`}>报告事件</Link>
-            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始 Demo 训练</Link>
+            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始演示训练</Link>
           </div>
         </div>}
       </section>
@@ -108,7 +113,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
           <div className="field"><label htmlFor="run-completion">实际完成情况</label>
             <select id="run-completion" name="completion_status" defaultValue="completed"><option value="completed">完成</option><option value="partial">部分完成</option><option value="interrupted">中断</option></select></div>
           <div className="field"><label htmlFor="run-notes">观察备注（可选）</label><textarea id="run-notes" name="notes" maxLength={1000} /></div>
-          <button disabled={pending}>结束并填写反馈</button>
+          <PendingButton type="submit" pending={busyAction === "end"} pendingText="保存中…" disabled={pending}>结束并填写反馈</PendingButton>
         </form>
       </section>}
       {run.status === "awaiting_feedback" && run.training_session_id && <section className="card">
@@ -117,7 +122,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
         {feedbackCount ? <p role="status">反馈已保存，等待完成确认。</p>
           : <FeedbackForm sessionId={run.training_session_id} expectedRevision={0} completeDemoRunId={run.id} />}
         <div className="button-row" style={{ marginTop: 12 }}>
-          {feedbackCount > 0 && canWrite && <button type="button" disabled={pending} onClick={() => void call("complete")}>确认完成</button>}
+          {feedbackCount > 0 && canWrite && <PendingButton pending={busyAction === "complete"} disabled={pending} onClick={() => void call("complete", {}, "完成确认成功")}>确认完成</PendingButton>}
           <Link href={`/participants/${run.participant_id}`}>报告事件 / 返回对象</Link>
         </div>
       </section>}
