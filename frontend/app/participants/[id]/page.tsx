@@ -34,12 +34,12 @@ type NextStep = { title: string; detail: string; href: string; label: string };
 function nextStep(id: string, consent: ConsentHistory | null, assessments: AssessmentSummary[] | null,
   plan: DemoPlan | null, sessions: TrainingSession[] | null): NextStep | null {
   if (consent?.state !== "granted") return { title: "记录模拟同意", detail: "评估、训练与 AI 采集都需要当前有效的模拟同意。", href: "#consent-heading", label: "去记录同意" };
-  if (!assessments?.length) return { title: "创建基线评估", detail: "录入人工 SPPB 总分，确认后自动生成 演示分级与动作组合。", href: "#assessments-heading", label: "去创建评估" };
+  if (!assessments?.length) return { title: "创建基线评估", detail: "录入人工 SPPB 总分，确认后自动生成演示分级与动作组合。", href: "#assessments-heading", label: "去创建评估" };
   const draft = assessments.find(row => row.current.state === "draft");
-  if (draft) return { title: "完成评估录入与确认", detail: `当前草稿：${measurementText(draft.current)}。确认后才会生成 演示分级。`, href: `/assessments/${draft.id}`, label: "打开评估" };
+  if (draft) return { title: "完成评估录入与确认", detail: `当前草稿：${measurementText(draft.current)}。确认后才会生成演示分级。`, href: `/assessments/${draft.id}`, label: "打开评估" };
   if (plan?.current_run) return { title: `继续本次训练（${runStatusNames[plan.current_run.status]}）`, detail: "训练进度已保存在数据库中，可随时继续。", href: `/participants/${id}/demo/run/${plan.current_run.id}`, label: "继续训练" };
   if (plan?.grade && plan.actions.length) return { title: "开始太极训练演示", detail: `${gradeNames[plan.grade.functional_grade]} · ${plan.grade.demo_training_mode ?? ""}，共 ${plan.actions.length} 个动作。`, href: `/participants/${id}/demo`, label: "打开训练方案" };
-  if (plan?.grade) return { title: "查看 演示方案", detail: "Ⅳ 级或缺失/无效评估不会自动安排自主训练动作，可人工查看动作库。", href: `/participants/${id}/demo`, label: "打开方案" };
+  if (plan?.grade) return { title: "查看演示方案", detail: "Ⅳ 级或缺失/无效评估不会自动安排自主训练动作，可人工查看动作库。", href: `/participants/${id}/demo`, label: "打开方案" };
   if (!sessions?.length) return { title: "记录 AI 动作或训练观察", detail: "可使用 AI 视频动作评估，或在下方记录已发生的训练。", href: `/participants/${id}/ai-assessment`, label: "AI 动作评估" };
   return null;
 }
@@ -91,7 +91,7 @@ export default async function ParticipantPage({ params, searchParams }: {
     <PageHeader eyebrow="编号对象" title={participant.study_code}
       sub={<div className="row" style={{ gap: 6 }}>
         <Badge tone={consentGranted ? "success" : "warn"}>{consents ? consentText[consents.state] : "同意状态未知"}</Badge>
-        {grade ? <Badge tone="ink">{gradeNames[grade.functional_grade]}{grade.demo_training_mode ? ` · ${grade.demo_training_mode}` : ""}</Badge> : <Badge>尚无 演示分级</Badge>}
+        {grade ? <Badge tone="ink">{gradeNames[grade.functional_grade]}{grade.demo_training_mode ? ` · ${grade.demo_training_mode}` : ""}</Badge> : <Badge>尚无演示分级</Badge>}
         {plan?.current_run && <Badge tone="primary">训练{runStatusNames[plan.current_run.status]}</Badge>}
       </div>}
       actions={<>
@@ -116,7 +116,7 @@ export default async function ParticipantPage({ params, searchParams }: {
     <div className="grid-main" style={{ marginTop: 18 }}>
       <div className="stack">
         <Card title="人工 SPPB 评估" id="assessments-heading"
-          sub="人工总分确认后，另存一条版本化的 演示分级（demo-rule-v1），不作为临床结论。">
+          sub="人工总分确认后，另存一条版本化的演示分级（demo-rule-v1），不作为临床结论。">
           {assessments === null ? <Notice tone="warn">评估记录暂不可用。</Notice> : assessments.length ? (
             <ul className="list">{assessments.map(row => <li key={row.id}>
               <Link className="list-link" href={`/assessments/${row.id}`}>
@@ -145,7 +145,7 @@ export default async function ParticipantPage({ params, searchParams }: {
                 <Badge tone={row.completion_status === "completed" ? "success" : "warn"}>{completionNames[row.completion_status]}</Badge>
               </Link>
             </li>)}</ul>
-          ) : <Empty title="尚无训练记录">完成一次 演示训练，或在下方手动记录。</Empty>}
+          ) : <Empty title="尚无训练记录">完成一次演示训练，或在下方手动记录。</Empty>}
           <h3 style={{ marginTop: 18 }}>事件记录</h3>
           {safetyEvents === null ? <Notice tone="warn">事件记录暂不可用。</Notice> : safetyEvents.length ? (
             <ul className="list">{safetyEvents.map(row => <li key={row.id}>

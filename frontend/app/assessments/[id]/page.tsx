@@ -36,7 +36,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
         <Badge tone={confirmed ? "success" : "warn"}>{confirmed ? "已确认" : "草稿"}</Badge>
         <span className="muted">当前版本 {current.revision_no} · {confirmed ? "已确认记录" : "草稿"}</span>
       </span>}
-      actions={confirmed ? <Link className="btn" href={`${participantHref}/demo`}>查看 演示训练方案 →</Link> : undefined} />
+      actions={confirmed ? <Link className="btn" href={`${participantHref}/demo`}>查看演示训练方案 →</Link> : undefined} />
 
     <div className="grid-main">
       <div className="stack">

@@ -60,7 +60,7 @@ export default function AssessmentEditor(props: {
   return <section className="card" aria-labelledby="assessment-edit-heading">
     <div className="card-head"><h2 id="assessment-edit-heading">{correcting ? "更正 / 确认" : "录入人工总分"}</h2></div>
     {canConfirmNow && <div className="next-step" style={{ marginTop: 0, marginBottom: 16 }}>
-      <div><div className="label">待确认</div><p>核对无误后确认，系统将生成 演示分级并打开训练方案。</p></div>
+      <div><div className="label">待确认</div><p>核对无误后确认，系统将生成演示分级并打开训练方案。</p></div>
       <button disabled={pending} type="button" onClick={confirm}>{pending ? "确认中…" : "确认当前记录"}</button>
     </div>}
     {props.canWrite ? <form onSubmit={save} onChange={() => { measurementKey.current = ""; }}>

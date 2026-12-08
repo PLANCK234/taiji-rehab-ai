@@ -81,7 +81,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
           <p>实际完成动作：{run.completed_action_ids === null ? "未记录" : run.completed_action_ids.length ? run.completed_action_ids.map(nameOf).join("、") : "明确记录为 0 个"}</p>
           <div className="button-row">
             <Link className="btn" href={`/participants/${run.participant_id}/training/${run.training_session_id}`}>查看训练记录</Link>
-            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始 演示训练</Link>
+            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始演示训练</Link>
           </div>
         </div>}
         {run.status === "stopped" && <div style={{ marginTop: 12 }}>
@@ -89,7 +89,7 @@ export default function RunClient({ run, actions, feedbackCount, canWrite }: {
           <div className="button-row">
             <Link className="btn" href={`/participants/${run.participant_id}/training/${run.training_session_id}`}>查看/补录训练反馈</Link>
             <Link className="btn btn-secondary" href={`/participants/${run.participant_id}`}>报告事件</Link>
-            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始 演示训练</Link>
+            <Link className="btn btn-secondary" href={`/participants/${run.participant_id}/demo`}>再次开始演示训练</Link>
           </div>
         </div>}
       </section>

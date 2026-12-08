@@ -16,6 +16,7 @@
 | DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | IN_PROGRESS | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收 |
 | DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | IN_PROGRESS | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证 |
 | DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | IN_PROGRESS | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收 |
+| DEMO-V2-87 | 全站明亮医疗蓝改版、方案页按“今日太极训练”重做、全局点击反馈 | DEMO-V2 方案/训练接口 | DONE（本地） | `frontend/app/style.css`、`components/{toast,route-progress,pending-button,shell-nav,icons}.tsx`、`lib/{feedback,use-action}.ts`、方案页 `plan-client.tsx`；后端 `demo-plan.recent_runs`（近7天开始/完成，仅持久化数据）。剂量/强度/RPE 无配置时显示“未设定”，无数据完成率显示“—”。验收：lint/typecheck、vitest 42 文件 164 项、后端 ruff + pytest 140 passed/9 skipped、真实浏览器 26 项全过；1366/390 截图已人工查看，无横向溢出 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。

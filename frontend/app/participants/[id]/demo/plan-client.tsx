@@ -85,7 +85,7 @@ export default function DemoPlanClient({ participantId, studyCode, profile, plan
         <p className="plan-desc">{g
           ? `依据人工 SPPB ${g.evidence.sppb_total === null ? "（未记录/无效）" : `${g.evidence.sppb_total} 分`}自动组合 ${plan.actions.length} 个演示动作。训练时长与强度由研究负责人另行配置。`
           : "还没有已确认的人工评估。完成评估后会自动生成演示等级和动作组合。"}</p>
-        <p className="plan-meta">功能等级：{g?.functional_grade ?? "UNASSESSED"}（{g ? gradeNames[g.functional_grade] : "未分级"}）· 分级规则 {g?.rule_version ?? "未生成"}</p>
+        <p className="plan-meta">功能等级：{g && g.functional_grade !== "UNASSESSED" ? `${g.functional_grade}（${gradeNames[g.functional_grade]}）` : "未分级"} · 分级规则 {g?.rule_version ?? "未生成"}</p>
         <div className="plan-stats">
           <div className="plan-stat"><div className="value unset">{UNSET}</div><div className="label">分钟/次</div></div>
           <div className="plan-stat"><div className="value unset">{UNSET}</div><div className="label">建议 RPE 上限</div></div>
