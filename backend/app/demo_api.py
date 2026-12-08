@@ -1,15 +1,24 @@
 """Scoped, persisted synthetic training demo; never a clinical prescription."""
 
 import uuid
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api import AuthContext, audit, authorized_participant, current_auth, require_csrf
 from app.db import get_db
 from app.demo_rule import RULE_VERSION, demo_grade
-from app.demo_schemas import DemoActionView, DemoEnd, DemoPlanView, DemoRunView, DemoStart, DemoStep
+from app.demo_schemas import (
+    DemoActionView,
+    DemoEnd,
+    DemoPlanView,
+    DemoRecentRuns,
+    DemoRunView,
+    DemoStart,
+    DemoStep,
+)
 from app.intake import reserve_write
 from app.intake_api import READ_ROLES, WRITE_ROLES, idempotency_header
 from app.models import (
@@ -27,6 +36,7 @@ from app.training import has_current_synthetic_consent
 
 router = APIRouter(prefix="/api/v1")
 ACTIVE = ("in_progress", "paused", "awaiting_feedback")
+RECENT_WINDOW_DAYS = 7
 
 
 def latest_grade(db: Session, participant_id: uuid.UUID) -> DemoGradeResult | None:
@@ -82,6 +92,20 @@ def current_run(db: Session, participant_id: uuid.UUID) -> DemoRun | None:
     )
 
 
+def recent_runs(db: Session, participant_id: uuid.UUID) -> DemoRecentRuns:
+    """Started/completed Demo runs in the trailing window, read from persisted rows only."""
+    since = utc_now() - timedelta(days=RECENT_WINDOW_DAYS)
+    started, completed = db.execute(
+        select(
+            func.count(DemoRun.id),
+            func.count(DemoRun.id).filter(DemoRun.status == "completed"),
+        ).where(DemoRun.participant_id == participant_id, DemoRun.started_at >= since)
+    ).one()
+    return DemoRecentRuns(
+        window_days=RECENT_WINDOW_DAYS, started=started or 0, completed=completed or 0
+    )
+
+
 def scoped_run(db: Session, auth: AuthContext, run_id: uuid.UUID, *, write: bool) -> DemoRun:
     row = db.get(DemoRun, run_id)
     if row is None:
@@ -131,6 +155,7 @@ def get_demo_plan(
         grade=grade,
         actions=[DemoActionView.model_validate(item) for item in actions],
         current_run=run,
+        recent_runs=recent_runs(db, participant_id),
     )
 
 
