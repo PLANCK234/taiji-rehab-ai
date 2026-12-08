@@ -6,6 +6,8 @@ import { usePreparationFraming } from "./use-preparation-framing";
 vi.mock("../participants/[id]/pose-lab/pose-rendering", () => ({ createLandmarker: vi.fn() }));
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(createLandmarker).mockReset(); });
 function rig() {
+  let clock = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => clock);
   let callback: FrameRequestCallback | undefined;
   vi.stubGlobal("requestAnimationFrame", vi.fn((next: FrameRequestCallback) => { callback = next; return 1; }));
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
@@ -15,7 +17,9 @@ function rig() {
   points[0].y = 0.15; points[31].y = points[32].y = 0.85; points[15].x = 0.3; points[16].x = 0.7;
   const close = vi.fn(); const detectForVideo = vi.fn().mockReturnValue({ landmarks: [points] });
   vi.mocked(createLandmarker).mockResolvedValue({ close, detectForVideo });
-  return { ref, close, detectForVideo, tick: (now: number) => act(() => { v.currentTime++; callback?.(now); }), stalled: (now: number) => act(() => { callback?.(now); }) };
+  return { ref, close, detectForVideo, elapse: (ms: number) => { clock += ms; },
+    tick: (now: number) => act(() => { clock = now; v.currentTime++; callback?.(now); }),
+    stalled: (now: number) => act(() => { clock = now; callback?.(now); }) };
 }
 it("starts only when enabled, stabilizes fresh frames and marks stalled video unknown", async () => {
   const r = rig(); const view = renderHook(({ enabled }) => usePreparationFraming(r.ref, enabled), { initialProps: { enabled: false } });
@@ -55,4 +59,15 @@ it("revokes old direction on mirror change and restabilizes using the same previ
   expect(r.close).toHaveBeenCalledOnce();
   r.tick(1200); r.tick(2200); expect(view.result.current.detection.framing).toBe("screen-left");
   view.unmount(); expect(r.close).toHaveBeenCalledTimes(2);
+});
+it("leaves a cooldown after slow inference instead of monopolizing every animation frame", async () => {
+  const r = rig();
+  const result = r.detectForVideo.getMockImplementation()!();
+  r.detectForVideo.mockImplementation(() => { r.elapse(500); return result; });
+  const view = renderHook(() => usePreparationFraming(r.ref, true));
+  await waitFor(() => expect(view.result.current.detection.phase).toBe("running"));
+  r.tick(100); expect(r.detectForVideo).toHaveBeenCalledTimes(1);
+  r.tick(601); r.tick(650); r.tick(699); expect(r.detectForVideo).toHaveBeenCalledTimes(1);
+  r.tick(700); expect(r.detectForVideo).toHaveBeenCalledTimes(2);
+  view.unmount();
 });

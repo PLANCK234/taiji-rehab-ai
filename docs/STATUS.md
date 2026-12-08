@@ -2,7 +2,7 @@
 
 ## 2026-12-08 患者端开发
 
-DEMO-V2-73第三阶段：具体方向／画面占比／手机角度提示与可切换镜像已接入，见[验证](testing/PREPARATION-GUIDANCE.md)。lint/typecheck、174测试、生产构建及21项隔离浏览器通过；真人方向和手机待实测，无API或数据库变化。
+DEMO-V2-73第三阶段：具体方向／画面占比／手机角度提示与可切换镜像已接入，见[验证](testing/PREPARATION-GUIDANCE.md)。lint/typecheck、175测试、生产构建及21项隔离浏览器通过；真人方向和手机待实测，无API或数据库变化。
 
 DEMO-V2-73第二阶段：本机中文准备语音、显式开启/关闭/重播、8秒自动间隔与离开取消已接入；169项前端/lint/typecheck、生产构建及21项隔离浏览器通过（语音接口模拟），后续见[验证](testing/PREPARATION-SPEECH.md)。用户已确认本机声音正常；手机与方向提示当时待后续，无API/数据库变更。
 

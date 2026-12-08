@@ -25,8 +25,11 @@ export function usePreparationFraming(video: RefObject<HTMLVideoElement | null>,
       const element = video.current;
       try {
         if (element && element.readyState >= 2 && element.currentTime !== lastVideoTime && now - lastInference >= 100) {
-          lastInference = now; lastVideoTime = element.currentTime; lastFresh = now;
+          lastVideoTime = element.currentTime;
           const result = model.detectForVideo(element, now);
+          // Leave a real idle interval after slow synchronous inference so UI actions can run.
+          // Counting from its start would immediately infer again on an overloaded device.
+          lastInference = lastFresh = performance.now();
           publish(stabilize(preparationFraming(result.landmarks?.[0], mirrored), now));
         } else if (now - lastFresh >= 2000) publish(stabilize("unknown", now));
         frame = requestAnimationFrame(tick);
