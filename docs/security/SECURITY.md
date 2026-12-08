@@ -98,3 +98,7 @@ Approved protocol/ethics, purpose and consent language, legal retention, data-co
 ## 患者准备至训练摄像头接续
 
 仅沿用当前页面用户已主动开启的轨道，不新增权限、采集或目的地。直接进训练不自动申请设备；训练仍明确授权／手动开始。准备检测／语音卸载，训练独立计数；离开、后台、任务更换与迟到结果按生命周期释放。显式stop不能依赖ended事件，所有者主动清理，借用组件释放模型及画布。无图像持久化或API新增。
+
+## iPhone局域网合成测试
+
+用户选择同Wi-Fi测试后，仅显式RFC1918 IPv4绑定3443 HTTPS应用与3442固定公开证书页面；不开放公网隧道／Research或数据库端口。精确APP_LOCAL_URL、原RBAC／CSRF保留，HTTPS下补Secure防止本地Demo Cookie在HTTP证书页泄漏；不改Origin、不挂载根私钥、不自动安装系统信任。短期证书仓库外0700／0600，手机仅可移除证书载荷，实际验收与回退见[说明](../operations/PATIENT-MOBILE-GATEWAY.md)。

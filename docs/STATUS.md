@@ -2,6 +2,8 @@
 
 ## 2026-12-08 患者端开发
 
+DEMO-V2-76：iPhone同Wi-Fi HTTPS入口已启动，4脚本单测及严格TLS／登录／CSRF／HTTP隔离验证通过，原电脑入口和反馈保持。用户安装／信任证书及真机报告待回，见[运行说明](operations/PATIENT-MOBILE-GATEWAY.md)和[真机记录](testing/PATIENT-MOBILE-UAT.md)。77／78随后推进。
+
 DEMO-V2-75 DONE（工程）：结束后的取景分析面板、缺失原因、重新取景与显式保存状态已接入。204项前端检查、生产构建与最终单独21项隔离浏览器通过，代码已随56b0efb同步至PR #12；见[验证](testing/PATIENT-TRAINING-ANALYSIS.md)。无动作评分／临床建议或新接口。74／75的GitHub代码同步已恢复，56b0efb功能代码10项远端CI通过，PR保持可审核未合并。
 
 DEMO-V2-74 DONE（工程）：准备到训练沿用同一摄像头预览及镜像，训练仍手动确认开始；准备检测与训练计数分离，未就绪切步取消权限等待，离开／后台／版本变化释放。186项前端检查、生产构建与最终21隔离浏览器通过，3001前端已部署，HTTP 200；见[验证](testing/PATIENT-CAMERA-HANDOFF.md)。检查点e6311a7已随56b0efb推送至PR #12，此前GitHub连接阻断解除。

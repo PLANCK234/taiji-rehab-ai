@@ -103,3 +103,4 @@ jobs:
           python-version: '3.12'
       - run: python scripts/check_handoff.py
       - run: python -m unittest discover -s scripts -p test_demo_backup.py -v
+      - run: python -m unittest discover -s scripts -p test_patient_mobile_gateway.py -v

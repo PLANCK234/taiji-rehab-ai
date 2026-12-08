@@ -878,3 +878,9 @@ CSV 校验和当前视频派生值重算后先进入待确认内存状态，只�
 - 同步恢复：56b0efb已普通push至原feat/patient-continuous-flow／PR #12，包含74检查点e6311a7、交付记录918c015与75分析面板。解除74/75同步BLOCKED；远端CI按本轮代码核验，未force／未合并main。
 
 - 远端验收：核对PR实际HEAD为56b0efb，push／PR两轮共10项CI全部SUCCESS，PR OPEN/MERGEABLE/CLEAN。状态恢复记录单独提交，不修改已验证功能代码；工作区最终以Git状态为准。
+
+## 2026-12-08 UTC · DEMO-V2-76
+
+- 用户授权推进剩余工作，明确iPhone Safari、同Wi-Fi。85485ae交接记录已成功推送。生成仓库外短期本机CA／站点证书和只含根证书的可移除描述文件；固定官方Caddy2.11.9及digest，原合成项目增加私网代理，backend增加精确APP_LOCAL_URL，无迁移／seed／清库。
+- 修正IP无SNI默认选择及严格校验AKI，完整TLS验证后登录200／匿名401／异源与缺CSRF403／退出204，Cookie Secure且不发往HTTP，HTTP应用／私钥404。4脚本测试通过，电脑入口200，反馈仍1条。根私钥不挂载，原库保留，未改OS信任／防火墙。
+- 已给用户二维码／准备链接和Apple手动信任步骤，真实手机结果待回；同时推进77动作试播关联和78接口联调准备。详见[说明](operations/PATIENT-MOBILE-GATEWAY.md)／[清单](testing/PATIENT-MOBILE-UAT.md)。
