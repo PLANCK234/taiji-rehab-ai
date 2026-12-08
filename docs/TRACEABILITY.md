@@ -350,3 +350,5 @@ patient_mobile_gateway.py／4项安全回归、固定Caddy及仓库外证书；�
 | AT-PAT-17 | DEMO-V2-77 | 任务动作试播筛选与缺失／歧义 | teaching-action-links / teaching-player测试 | [验证](testing/PATIENT-TASK-VIDEOS.md) |
 
 DEMO-V2-78的接口缺口、待确认字段及双端检查表见[接入材料](product/PATIENT-AI-INTEGRATION.md)，不是已实现评分证据。
+
+2026-12-08：AT-PAT-18 / DEMO-V2-79：teaching.preview.ts真实素材／视口／触控尺寸验证，见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
