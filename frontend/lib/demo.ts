@@ -20,9 +20,12 @@ export type DemoRun = {
   action_ids: string[]; completed_action_ids: string[] | null; current_index: number; started_at: string;
   ended_at: string | null; training_session_id: string | null;
 };
+/** Persisted run counts in the trailing window; `started === 0` means "no data", not 0 %. */
+export type DemoRecentRuns = { window_days: number; started: number; completed: number };
 export type DemoPlan = {
   participant_id: string; marker: "DEMO_ONLY";
   grade: DemoGrade | null; actions: DemoAction[]; current_run: DemoRun | null;
+  recent_runs?: DemoRecentRuns;
 };
 
 export const runStatusNames: Record<DemoRunStatus, string> = {
@@ -43,8 +46,39 @@ export function getDemoRun(id: string, cookies: string) {
   return apiGet<DemoRun>(`/demo-runs/${encodeURIComponent(id)}`, cookies);
 }
 
-export function writeDemo<T>(path: string, body: object, cookies: string, key = crypto.randomUUID()) {
-  return apiSend<T>(path, body, { key, cookie: cookies });
+export function writeDemo<T>(path: string, body: object, cookies: string, key = crypto.randomUUID(), feedback?: string | false) {
+  return apiSend<T>(path, body, { key, cookie: cookies, feedback });
+}
+
+/** Completion rate from persisted runs: completed / started in the window, or null when no run started. */
+export function completionRate(recent: DemoRecentRuns | null | undefined): number | null {
+  if (!recent || recent.started <= 0) return null;
+  return Math.round(Math.min(recent.completed, recent.started) / recent.started * 100);
+}
+
+export function completionRateText(recent: DemoRecentRuns | null | undefined): string {
+  const rate = completionRate(recent);
+  return rate === null ? "—" : `${rate}%`;
+}
+
+export const gradeShort: Record<DemoGradeCode, string> = {
+  I: "I级", II: "II级", III: "III级", IV: "IV级", UNASSESSED: "未分级",
+};
+
+export type ActionFilter = { query: string; grade: string; category: string };
+
+/** Library filter used by the plan page: free-text search, grade tab and category rail. */
+export function filterActions(library: DemoAction[], filter: ActionFilter): DemoAction[] {
+  const query = filter.query.trim().toLowerCase();
+  return library.filter(item =>
+    (!query || `${item.name} ${item.category} ${item.explanation}`.toLowerCase().includes(query)) &&
+    (!filter.grade || item.demo_grade === filter.grade) &&
+    (!filter.category || item.category === filter.category));
+}
+
+/** Step count is read from the persisted action; intensity is not part of the Demo catalog. */
+export function actionMeta(item: Pick<DemoAction, "steps">): string {
+  return `${item.steps.length}步 · 强度未设定`;
 }
 
 export function demoError(status: number) {

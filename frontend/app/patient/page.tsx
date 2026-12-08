@@ -12,6 +12,7 @@ import RetryPatientHomeButton from "./retry-button";
 import PatientTaskFeedback from "./task-feedback";
 import styles from "./journey.module.css";
 import { localTeachingVideos } from "./local-teaching-server";
+import TaijiMark from "../../components/taiji-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,13 @@ export default async function PatientPage() {
   ]) : [null, null];
   const localVideos = homeResult.kind === "ready" ? await localTeachingVideos() : [];
 
-  return <FeedbackLeaveGuard key={user.id}><main className={styles.page}>
+  return <FeedbackLeaveGuard key={user.id}>
+    <div className="demo-ribbon"><b>合成数据演示环境</b> · 页面内容不作为训练或医疗指导</div>
+    <main className={styles.page}>
+    <div className="patient-top">
+      <span className="brand"><TaijiMark size={32} /><span>太极康复<small>患者入口</small></span></span>
+      <PatientLogoutButton />
+    </div>
     <div className="eyebrow">合成数据演示 · 患者入口</div>
     <h1>我的康复空间</h1>
     <p>当前账号：{user.email}（{roleLabel(user.role)}）</p>
@@ -52,7 +59,7 @@ export default async function PatientPage() {
             <span>当前卡片暂无可播放视频。</span>
           </div></div>
         </> : clinicalPlan?.plan ? null : <p>目前没有经医护确认并发布给此账号的计划或视频。</p>}
-        <p className="note">研究工作台中的 DEMO_ONLY 内容不会自动成为患者训练指导。</p>
+        <p className="note">研究人员工作台里的演示内容不会自动成为您的训练指导。</p>
       </section>} />
     </> : homeResult.kind === "binding_unavailable" ? (
       <section>
@@ -67,6 +74,5 @@ export default async function PatientPage() {
         <RetryPatientHomeButton label="重新检查服务" />
       </section>
     )}
-    <PatientLogoutButton />
   </main></FeedbackLeaveGuard>;
 }

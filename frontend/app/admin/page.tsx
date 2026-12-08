@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "../../lib/auth";
-import LogoutButton from "../../components/logout-button";
+import AppShell from "../../components/app-shell";
+import { Notice } from "../../components/ui";
 import StaffConsole from "./staff-console";
 import { roleLabel } from "../../lib/role-label";
 
@@ -28,12 +29,12 @@ export default async function AdminPage() {
     readAdmin<{ studies: ScopeItem[]; participants: ScopeItem[] }>("scope", cookie),
     readAdmin<Staff[]>("staff", cookie),
   ]);
-  return <main>
+  return <AppShell user={user}>
     <div className="eyebrow">合成数据管理</div>
     <h1>人员与授权</h1>
     <p>当前账号：{user.email}（{roleLabel(user.role)}）</p>
     <p className="note">仅管理合成演示工作人员与 SYN 编号记录。真实人员、患者与 Research 数据入口未开放。</p>
-    {scope && staff ? <StaffConsole initialStaff={staff} scope={scope} /> : <p role="alert">授权数据暂不可用，请稍后刷新。</p>}
-    <LogoutButton />
-  </main>;
+    {scope && staff ? <StaffConsole initialStaff={staff} scope={scope} />
+      : <Notice tone="error" role="alert">授权数据暂时无法读取，请稍后刷新页面重试。</Notice>}
+  </AppShell>;
 }

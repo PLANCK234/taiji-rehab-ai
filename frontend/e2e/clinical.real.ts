@@ -77,7 +77,7 @@ test("expert parameters drive automatic plans, patient delivery, regression and 
     await patient.setViewportSize({ width: 390, height: 844 });
     await patient.screenshot({ path: `${process.env.E2E_OUTPUT_DIR}/clinical-patient-mobile.png`, fullPage: true });
     await page.getByRole("button", { name: "撤回当前方案", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("操作完成");
+    await expect(page.locator(".clinical-workspace").getByRole("status")).toContainText("操作完成");
     await patient.reload();
     await expect(patient.getByText("尚无当前生效的研究方案。")).toBeVisible();
   } finally { await patientContext.close(); }
@@ -92,7 +92,7 @@ test("expert parameters drive automatic plans, patient delivery, regression and 
   expect(model.result.metrics.test.n).toBe(1);
   await page.getByLabel("版本变更说明").fill("启用合成结局模型测试");
   await page.getByRole("button", { name: "启用此模型", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("操作完成");
+  await expect(page.locator(".clinical-workspace").getByRole("status")).toContainText("操作完成");
   await page.getByRole("button", { name: "查看冻结输入" }).click();
   await expect(page.getByText("冻结输入与版本", { exact: true })).toBeVisible();
 

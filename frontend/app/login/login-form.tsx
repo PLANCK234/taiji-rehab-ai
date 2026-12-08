@@ -2,6 +2,7 @@
 
 import { type FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { startNavigation } from "../../lib/feedback";
 
 const DEMO_ACCOUNTS = [
   { email: "demo-clinician-a@example.org", label: "工作人员演示账号" },
@@ -34,6 +35,7 @@ export default function LoginForm({ apiHealthy }: { apiHealthy: boolean }) {
         return;
       }
       const user = await response.json() as { role: string };
+      startNavigation();
       router.replace(user.role === "patient" ? "/patient" : user.role === "admin" ? "/admin" : "/workspace");
       router.refresh();
     } catch {
@@ -70,7 +72,7 @@ export default function LoginForm({ apiHealthy }: { apiHealthy: boolean }) {
             onClick={() => setShowPassword(current => !current)}>{showPassword ? "隐藏密码" : "显示密码"}</button>
         </div>
       </div>
-      <button type="submit" className="btn-block" disabled={pending}>{pending ? "登录中…" : "登录"}</button>
+      <button type="submit" className="btn-block btn-primary-gradient" disabled={pending} aria-busy={pending || undefined}>{pending ? "登录中…" : "登录"}</button>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
     </form>
     <div className="field">
