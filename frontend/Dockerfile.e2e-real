@@ -5,6 +5,10 @@ RUN apt-get update -qq \
     && rm -rf /var/lib/apt/lists/* \
     && npm install --global pnpm@10
 
+RUN apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends fonts-noto-cjk \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./

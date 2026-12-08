@@ -35,7 +35,7 @@ export default async function PatientPage() {
     {homeResult.kind === "ready" ? <>
       <p>我的演示编号：{homeResult.home.study_code}</p>
       <PatientTaskFeedback localVideos={localVideos} key={JSON.stringify([user.id, homeResult.home.study_code])}
-        initialReports={reports} publicationVersion={homeResult.home.publication?.version}
+        taskActions={homeResult.home.publication?.actions} initialReports={reports} publicationVersion={homeResult.home.publication?.version}
         cameraEnabled={process.env.POSE_PROTOTYPE_ENABLED === "true"} learning={<section aria-labelledby="patient-plan-heading">
         <h2 id="patient-plan-heading">训练计划与视频</h2>
         <ClinicalPlanCard value={clinicalPlan} />

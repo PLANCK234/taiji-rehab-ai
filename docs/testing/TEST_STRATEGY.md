@@ -115,3 +115,9 @@ Feature follows documented contract, permissions/validation, migration and rollb
 `REAL-01A0` tests administrator-only access, synthetic account creation and idempotent retry, study prerequisite for object grant, cross-study rejection, study revoke cascading to object grant, immediate access loss and session invalidation on deactivation. Seed replay tests the optional admin flag and revoked-assignment tombstones. The isolated Chromium scenario creates a staff account through `/admin`, grants a study/object, verifies its workspace, revokes the study and checks persisted access loss. Existing shared Demo and Research databases are not used. Real identity onboarding remains outside this test boundary.
 
 `REAL-01B0` checks initial synthetic display profile creation, append-only correction snapshots, explicit legacy unknown actor/time, current projection, idempotent replay, stale/unchanged/invalid correction and cross-study/object/role denial in `test_synthetic_intake.py`. `frontend/e2e/profile.real.ts` creates and corrects a profile, reloads the object page and checks both historical values against disposable PostgreSQL. This does not test real identity, verified consent or clinical decisions.
+
+DEMO-V2-74使用`camera-handoff.test.tsx`验证共享所有权、一次设备申请、镜像、开始与计数边界、准备／训练版本变化、草稿保留及迟到资源释放；`patient.real.ts`在实际发布任务后对比两步轨道ID、设备申请次数和CSS镜像，再沿用原开始／暂停／结束／反馈和权限失败回归。隔离数据库、合成canvas和真实模型，不采集用户画面；实体手机另验。见[接续验证](PATIENT-CAMERA-HANDOFF.md)。
+
+DEMO-V2-75新增training-analysis.test.tsx覆盖计数逻辑和未知值；task-feedback.test.tsx覆盖结果插入／导航／草稿／重开／版本隔离，camera-handoff.test.tsx覆盖未推理即结束的零采样；真实patient.real.ts沿用发布→接续→开始→结束→反馈，核对结果及重新取景无自动开镜头、失败不冒充保存成功／幂等重试后保留结果，截图核对390px和桌面。不把工程计数当动作正确率。
+
+2026-12-08：患者79～83：真实媒体专项增四种横竖视口／44px按钮；准备hook验证30秒卡住→显式重试→迟到旧模型释放；反馈组件离线／在线不自动提交，真实浏览器区分写入前断网与写入成功响应丢失。只读patient-readback.preview.ts在已有合成反馈的本机环境执行，比较双方完整投影及界面、患者403，不作业务写入；不在空夹具CI里伪造用户反馈或冒充实体机证据。

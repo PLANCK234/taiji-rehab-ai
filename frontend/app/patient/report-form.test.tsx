@@ -399,3 +399,32 @@ it("restores an uncertain new-report retry key after saving a separate correctio
   const calls = vi.mocked(postIntake).mock.calls;
   expect(calls[2].slice(0, 3)).toEqual(calls[0].slice(0, 3));
 });
+
+it("keeps draft and retry identity across offline and online events without auto submitting", async () => {
+  let online = true;
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, "onLine");
+  Object.defineProperty(navigator, "onLine", { configurable: true, get: () => online });
+  try {
+    vi.mocked(postIntake).mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce({ status: 201, value: first });
+    render(<PatientReportForm initialReports={[]} />);
+    fillTime();
+    await act(async () => { online = false; window.dispatchEvent(new Event("offline")); });
+    expect(screen.getByText(/浏览器提示网络已断开/)).toBeTruthy();
+    expect(postIntake).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "保存记录" }));
+    await screen.findByRole("button", { name: "重试保存" });
+    const firstKey = vi.mocked(postIntake).mock.calls[0][2];
+    await act(async () => { online = true; window.dispatchEvent(new Event("online")); });
+    expect(screen.getByText(/浏览器当前显示已联网/)).toBeTruthy();
+    expect(postIntake).toHaveBeenCalledOnce();
+    expect((screen.getByLabelText("发生时间（北京时间）") as HTMLInputElement).value).toBe("2026-11-25T10:00");
+    fireEvent.click(screen.getByRole("button", { name: "重试保存" }));
+    await screen.findByText("当前版本 1");
+    expect(vi.mocked(postIntake).mock.calls[1][2]).toBe(firstKey);
+    expect(screen.queryByText(/浏览器当前显示已联网/)).toBeNull();
+  } finally {
+    if (descriptor) Object.defineProperty(navigator, "onLine", descriptor);
+    else Reflect.deleteProperty(navigator, "onLine");
+  }
+});

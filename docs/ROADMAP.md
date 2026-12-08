@@ -1,5 +1,7 @@
 # Implementation roadmap / executable milestones
 
+2026-12-08患者端：72教学衔接、73取景／语音／大字标记后，74先完成准备→训练同一设备流接续、明确开始与样本隔离，见[验证](testing/PATIENT-CAMERA-HANDOFF.md)。实体手机和训练结束分析／建议另行验收，现有合成运行保持。
+
 最新优先级（2026-11-26用户授权）：67登记伦理批件/范围→68临床参数与专家调参→69AI分数驱动方案→70训练结局回归与71评测/对外展示。详见[待开发计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md)；66的3D对照保留。S3-01由旧审批阻断改为可开发待实施，不变更既有Demo历史或自动打开运行环境。
 
 DEMO-V2-64完成0024坐站计时持久化及人工版本；65把测量/复核/恢复/分页接入现有AI页。后续优先66可选worldLandmarks/3D角度对照，降低图像平面视角限制；不把相对3D骨架坐标作为地面四米标定。评分表、临床阶段和人工SPPB草稿仍独立实现。
@@ -69,3 +71,5 @@ REAL-01 authorizes independent nonclinical engineering while Stage 3 clinical ru
 | 8 | pilot hardening, documentation and deployment | security/ethics approvals | restore drill and clinical UAT |
 
 Sprint tasks reside in `prompts/`. For each stage write code + migrations + tests + updated docs. Small exploratory dataset may mean Sprint 7 delivers only reproducible statistical analysis, not a model with demonstrated clinical utility.
+
+2026-12-08后续：76已获用户确认iPhone登录成功，操作逐项待验；77任务素材试播筛选；78[AI结果接入与双端检查表](product/PATIENT-AI-INTEGRATION.md)先准备契约，实际评分与建议等待版本化提供方。

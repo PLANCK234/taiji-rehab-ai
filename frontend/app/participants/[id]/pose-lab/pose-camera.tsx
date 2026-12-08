@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPoseFrame, JOINT_DEFINITIONS, liveFraming, type JointName } from "./pose-analysis";
 import { createLandmarker, drawSkeleton } from "./pose-rendering";
 import type { LiveSummary } from "./live-pose-summary";
@@ -16,12 +16,18 @@ const framingMessages = {
 
 export default function PoseCamera({
   allowSummaryExport = true, nextStepHeadingId, taskVersion, onTaskSummary, onNextStep,
+  preparedStream, onPreparedStop, mirrored = false,
+  showSummaryDetails = true,
 }: {
   allowSummaryExport?: boolean;
   nextStepHeadingId?: string;
   onNextStep?: () => void;
   taskVersion?: number;
   onTaskSummary?: (summary: PatientPoseCounts | null) => void;
+  preparedStream?: MediaStream;
+  onPreparedStop?: () => void;
+  mirrored?: boolean;
+  showSummaryDetails?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -40,6 +46,14 @@ export default function PoseCamera({
   const [summary, setSummary] = useState<LiveSummary | null>(null);
   const [portrait, setPortrait] = useState(false);
 
+  const attachPrepared = useEffectEvent((stream: MediaStream) => { void start(stream); });
+  useEffect(() => {
+    if (!preparedStream) return;
+    let cancelled = false;
+    void Promise.resolve().then(() => { if (!cancelled) attachPrepared(preparedStream); });
+    return () => { cancelled = true; close.current?.("摄像头已停止。"); };
+  }, [preparedStream]);
+
   useEffect(() => {
     const stop = () => close.current?.("摄像头已停止。");
     const hidden = () => { if (document.hidden) stop(); };
@@ -52,11 +66,14 @@ export default function PoseCamera({
     };
   }, []);
 
-  async function start() {
+  async function start(provided?: MediaStream) {
     const preview = video.current;
     const overlay = canvas.current;
-    if (!consent || close.current || !preview || !overlay) return;
-    if (!navigator.mediaDevices?.getUserMedia) {
+    if ((!provided && !consent) || close.current || !preview || !overlay) return;
+    if (provided && (!provided.getVideoTracks().length || provided.getVideoTracks().some((track) => track.readyState !== "live"))) {
+      onPreparedStop?.(); setMessage("准备时的摄像头已断开，请手动重新开启。"); return;
+    }
+    if (!provided && !navigator.mediaDevices?.getUserMedia) {
       setMessage("当前浏览器或访问地址无法使用摄像头。请检查浏览器权限和 HTTPS。");
       return;
     }
@@ -75,9 +92,11 @@ export default function PoseCamera({
       observed_ms: null, joint_ranges: {},
     };
     const release = (status?: string, finishTask = false) => {
+      if (stopped) return;
       stopped = true;
       cancelAnimationFrame(frame);
-      stream?.getTracks().forEach((track) => track.stop());
+      if (provided && onPreparedStop) onPreparedStop();
+      else stream?.getTracks().forEach((track) => track.stop());
       preview.srcObject = null;
       model?.close();
       drawSkeleton(overlay, preview, undefined);
@@ -89,7 +108,7 @@ export default function PoseCamera({
         setPhase("idle");
         setMessage(status);
         if (model) setSummary(resultSummary);
-        if (finishTask && resultSummary.sample_count > 0) {
+        if (finishTask) {
           const { sample_count, detected_count, framing_check_pass_count } = resultSummary;
           onTaskSummary?.({ sample_count, detected_count, framing_check_pass_count });
         }
@@ -100,8 +119,8 @@ export default function PoseCamera({
       try {
         if (preview.readyState >= 2 && preview.currentTime !== lastTime && now - lastInference >= 100) {
           lastTime = preview.currentTime;
-          lastInference = now;
           const result = model.detectForVideo(preview, now);
+          lastInference = performance.now();
           const pose = createPoseFrame(now, result.landmarks?.[0], result.worldLandmarks?.[0]);
           drawSkeleton(overlay, preview, pose);
           const framing = liveFraming(pose);
@@ -130,9 +149,9 @@ export default function PoseCamera({
     onTaskSummary?.(null);
     setSummary(null);
     setPhase("opening");
-    setMessage("正在请求摄像头权限……");
+    setMessage(provided ? "正在接续准备时的摄像头画面……" : "正在请求摄像头权限……");
     try {
-      const acquired = await navigator.mediaDevices.getUserMedia({
+      const acquired = provided ?? await navigator.mediaDevices.getUserMedia({
         video: { facingMode: rearCamera ? { exact: "environment" } : "user" },
         audio: false,
       });
@@ -180,7 +199,7 @@ export default function PoseCamera({
         });
       };
       setPhase("preview");
-      setMessage(isTask
+      setMessage(provided ? "已沿用准备时的摄像头画面。确认授权后，点击开始演示任务。" : isTask
         ? "摄像头预览已开启。取景合适后，点击开始演示任务。"
         : "摄像头预览已开启。取景合适后，点击开始识别。");
     } catch (error) {
@@ -200,7 +219,7 @@ export default function PoseCamera({
     <h2 id="pose-camera-heading">实时摄像头骨架验证</h2>
     {isTask && <p>演示任务版本 {taskVersion}</p>}
     <p>使用已获授权的演示画面。请放稳设备并让全身尽量入镜，可以穿鞋。画面在本机浏览器处理。</p>
-    <label><input type="checkbox" checked={consent} disabled={active}
+    <label><input type="checkbox" checked={consent} disabled={active && !(preparedStream && phase === "preview")}
       onChange={(event) => setConsent(event.target.checked)} /> 我确认摄像头画面已获授权用于本地技术验证</label>
     <label>摄像头选择
       <select value={rearCamera ? "rear" : "default"} disabled={!consent || active}
@@ -209,7 +228,8 @@ export default function PoseCamera({
         <option value="rear">后置摄像头</option>
       </select>
     </label>
-    <div className={portrait ? "pose-video-stage pose-camera-portrait" : "pose-video-stage"}>
+    <div className={portrait ? "pose-video-stage pose-camera-portrait" : "pose-video-stage"}
+      style={{ transform: mirrored ? "scaleX(-1)" : undefined }}>
       <video ref={video} muted playsInline aria-label="摄像头预览"
         onResize={({ currentTarget }) => {
           if (currentTarget.srcObject && currentTarget.videoWidth > 0) {
@@ -220,7 +240,7 @@ export default function PoseCamera({
     </div>
     <div className="button-row">
       <button type="button" disabled={!consent || active} onClick={() => void start()}>开启摄像头预览</button>
-      <button type="button" disabled={phase !== "preview"} onClick={() => beginAnalysis.current?.()}>
+      <button type="button" disabled={phase !== "preview" || !consent} onClick={() => beginAnalysis.current?.()}>
         {isTask ? "开始演示任务" : "开始识别"}
       </button>
       {isTask && <button type="button" disabled={phase !== "analyzing" && phase !== "paused"}
@@ -232,7 +252,7 @@ export default function PoseCamera({
       )}>{taskRunning ? "结束演示任务" : "停止摄像头"}</button>
     </div>
     <p role="status">{message}</p>
-    {summary && <div>
+    {summary && showSummaryDetails && <div>
       <h3>本次实时分析摘要</h3>
       {summary.sample_count > 0
         ? <p>识别到人体 {summary.detected_count} / {summary.sample_count} 次采样。取景检查通过 {summary.framing_check_pass_count} 次。</p>
