@@ -1,0 +1,6 @@
+.fb__summary { margin-top: 8rpx; }
+.fb__rpe { margin-bottom: 8rpx; }
+.fb__rpe-value { font-size: 64rpx; font-weight: 800; color: var(--primary); }
+.fb__rpe-value.unknown { color: var(--ink-3); }
+.fb__anchors { font-size: 22rpx; }
+.fb__error { margin-top: 24rpx; }

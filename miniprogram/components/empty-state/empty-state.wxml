@@ -1,0 +1,6 @@
+<view class="tj-empty">
+  <view class="tj-empty__icon {{tone === 'error' ? 'tj-empty__icon--error' : ''}}">{{tone === 'error' ? '!' : '太极'}}</view>
+  <view class="tj-empty__title">{{title}}</view>
+  <view wx:if="{{description}}" class="tj-empty__desc">{{description}}</view>
+  <button wx:if="{{actionText}}" class="btn btn-secondary tj-empty__btn" hover-class="pressed" bindtap="onAction">{{actionText}}</button>
+</view>

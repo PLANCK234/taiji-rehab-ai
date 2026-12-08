@@ -18,6 +18,7 @@
 | DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | DONE | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
 | DEMO-V2-84 | 缺口审计与加固（clinical幂等回放、performance N+1、未知≠0引用、未测端点、HANDOFF门禁） | 68～71 | DONE | clinical_api/demo_api/lib/clinical、test_gap_audit_hardening；145/9skip、152前端；见[审计](testing/GAP_AUDIT_2026-12-08.md) |
 | DEMO-V2-85 | 合并origin/main（PR #12，72～83）并在合并后HEAD重跑CI | 84；集成者授权 | NOT_STARTED | 需处理两侧TASKS/STATUS/HANDOFF冲突及mobile gateway CI步骤；本轮不合并 |
+| DEMO-V2-86 | 微信小程序首版（患者流程）+ 后端 Bearer 令牌与手机聚合接口 | 现有患者四步流程、患者报告与发布接口 | IN_PROGRESS（代码与自动化验证完成；待微信开发者工具/真机验证） | ADR-0032、0026、`bearer.py`/`token_api.py`/`overview_api.py`、`miniprogram/`；AT-MP-01：后端 Ruff、pytest 151 passed/11 skipped（基线 140/9，新增 11 项 SQLite + 2 项 PG）、PG 集成 12 passed；小程序 check/typecheck/23 单测；开发者工具与真机未运行，上线决策见 Q-MP-01…04 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。

@@ -1,0 +1,6 @@
+.tj-action { position: relative; overflow: hidden; background: var(--surface); border-radius: var(--radius-l); padding: 36rpx 16rpx 28rpx; display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow); min-height: 300rpx; box-sizing: border-box; }
+.tj-action__ribbon { position: absolute; left: 0; top: 0; padding: 4rpx 16rpx; background: var(--primary); color: #fff; font-size: 22rpx; font-weight: 600; border-bottom-right-radius: 16rpx; }
+.tj-action__icon { width: 96rpx; height: 96rpx; border-radius: 50%; background: var(--night); color: #fff; font-size: 24rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10rpx var(--primary-soft); }
+.tj-action__chips { margin-top: 20rpx; }
+.tj-action__name { margin-top: 12rpx; font-size: 30rpx; font-weight: 700; text-align: center; }
+.tj-action__meta { margin-top: 4rpx; font-size: 24rpx; color: var(--ink-3); }

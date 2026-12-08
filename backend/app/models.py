@@ -353,6 +353,17 @@ class DemoPatientReportRevision(Base):
             "(discomfort_state != 'reported' AND discomfort_note IS NULL)",
             name="ck_patient_report_discomfort_shape",
         ),
+        CheckConstraint(
+            "rpe IS NULL OR (rpe >= 6 AND rpe <= 20)", name="ck_patient_report_rpe"
+        ),
+        CheckConstraint(
+            "difficulty IS NULL OR difficulty IN ('too_easy','suitable','too_hard')",
+            name="ck_patient_report_difficulty",
+        ),
+        CheckConstraint(
+            "activity_state = 'performed' OR (rpe IS NULL AND difficulty IS NULL)",
+            name="ck_patient_report_effort_shape",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -368,6 +379,9 @@ class DemoPatientReportRevision(Base):
     actual_minutes: Mapped[int | None] = mapped_column()
     discomfort_state: Mapped[str] = mapped_column(String(20), nullable=False)
     discomfort_note: Mapped[str | None] = mapped_column(String(500))
+    # Patient self-reported Borg RPE (6-20) and coarse difficulty; NULL means unknown/missing.
+    rpe: Mapped[int | None] = mapped_column()
+    difficulty: Mapped[str | None] = mapped_column(String(20))
     change_reason: Mapped[str | None] = mapped_column(String(500))
     recorded_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
@@ -751,6 +765,27 @@ class LoginSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApiToken(Base):
+    """Bearer access/refresh credentials for non-browser clients; only SHA-256 hashes stored."""
+
+    __tablename__ = "api_tokens"
+    __table_args__ = (
+        CheckConstraint("kind IN ('access','refresh')", name="ck_api_token_kind"),
+        Index("ix_api_tokens_user_id", "user_id"),
+        Index("ix_api_tokens_family_id", "family_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
+    family_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

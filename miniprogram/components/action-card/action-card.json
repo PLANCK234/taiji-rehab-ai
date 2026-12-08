@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "tj-chip": "/components/chip/chip"
+  }
+}

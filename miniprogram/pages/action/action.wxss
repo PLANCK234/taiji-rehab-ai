@@ -1,0 +1,16 @@
+.action__icon {
+  width: 120rpx; height: 120rpx; border-radius: 50%; background: var(--night); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 12rpx var(--primary-soft); flex-shrink: 0;
+}
+.action__chips { margin-top: 12rpx; flex-wrap: wrap; }
+.action__video {
+  height: 320rpx; border-radius: var(--radius-m); background: #e9eef7; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12rpx; padding: 0 32rpx; text-align: center;
+}
+.action__play { font-size: 64rpx; color: var(--ink-3); }
+.action__step { align-items: flex-start; gap: 20rpx; padding: 16rpx 0; border-bottom: 2rpx solid var(--line); }
+.action__step-no {
+  width: 48rpx; height: 48rpx; border-radius: 50%; background: var(--primary); color: #fff; font-size: 26rpx;
+  font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.action__step-text { flex: 1; font-size: 30rpx; }

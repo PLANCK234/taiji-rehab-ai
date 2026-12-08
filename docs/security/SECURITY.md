@@ -2,6 +2,13 @@
 
 DEMO-V2-15：待保存的关键点/幂等键仅留当前页面内存，关闭页面即丢失，不写localStorage或持久缓存；界面允许重试/明确放弃，并禁止待保存时重新采集覆盖。服务器继续校验对象权限/同意/CSRF/幂等，客户端状态不代替授权。已提交但响应丢失可用同键恢复；历史摘要不含原始关键点或逐帧series，详情仍受同一权限保护。
 
+## 小程序 Bearer 令牌边界（DEMO-V2-86，ADR-0032）
+
+- 小程序无浏览器 Cookie 语义，改用不透明 Bearer：access 1 小时、refresh 14 天，256 位随机值，数据库只存 SHA-256；refresh 每次使用即轮换，旧 refresh 重放视为失窃并撤销整组（含 access）。并发刷新由 PostgreSQL 行锁串行化。
+- **只有 Bearer 请求免 CSRF 与 Origin 校验**：Bearer 不是浏览器自动附带的环境凭据，跨站页面无法读取令牌，也无法在没有 CORS 许可时附加 `Authorization` 头（后端未开启 CORS）。Cookie 请求的 Origin 与双提交 CSRF 校验不变；带 `Authorization` 头的请求不会回退使用 Cookie。
+- 令牌签发复用 Argon2 与登录限流同一计数；签发/刷新/撤销/重放均写审计（不含令牌值）。患者解绑、账号停用/改角色、Demo 改密同时撤销 Cookie 会话与全部 Bearer 令牌。
+- RBAC、对象范围、模拟同意、幂等键与审计对两种凭据完全一致。令牌在小程序端存于 `wx.setStorageSync`（应用沙箱）；未做设备绑定。生产使用仍需备案 HTTPS 合法域名、主体资质与隐私指引审批（Q-MP-01…03）；未实现 `wx.login`/openid（Q-MP-04）。
+
 ## Core protection
 1. Individual accounts for research staff and, in Demo only, a synthetic patient; secure session cookie (HttpOnly, Secure, SameSite), CSRF protection, rate-limited login, password hash with proven scheme and proper secrets rotation.
 2. RBAC **and** participant/study scope checked by backend for each endpoint, CSV export, image read and model report.

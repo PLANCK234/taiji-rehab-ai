@@ -1,0 +1,32 @@
+<view class="page login">
+  <view class="login__brand">
+    <view class="login__mark">太极</view>
+    <view class="title-xl">太极康复训练</view>
+    <view class="muted">研究演示环境 · 仅限合成数据账号</view>
+  </view>
+
+  <tj-card>
+    <view class="field">
+      <view class="field-label">账号（邮箱）</view>
+      <input class="input" type="text" value="{{email}}" placeholder="请输入研究分配的账号" maxlength="320" bindinput="onEmail" disabled="{{loading}}" />
+    </view>
+    <view class="field">
+      <view class="field-label">密码</view>
+      <input class="input" password="{{true}}" value="{{password}}" placeholder="请输入密码" maxlength="128" bindinput="onPassword" bindconfirm="onSubmit" disabled="{{loading}}" />
+    </view>
+
+    <view class="login__agree row" hover-class="pressed-row" bindtap="onToggleAgree">
+      <view class="login__check {{agreed ? 'checked' : ''}}">{{agreed ? '✓' : ''}}</view>
+      <text class="text-2">我已阅读并同意</text>
+      <text class="login__link" catchtap="onOpenPrivacy">《隐私说明》</text>
+    </view>
+
+    <view wx:if="{{error}}" class="error-text" role="alert">{{error}}</view>
+
+    <button class="btn btn-primary btn-block btn-l section-gap" hover-class="pressed" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">
+      {{loading ? '正在登录…' : '登录'}}
+    </button>
+  </tj-card>
+
+  <view class="muted login__foot">忘记密码或无法登录，请联系研究人员。本小程序不提供医疗诊断。</view>
+</view>

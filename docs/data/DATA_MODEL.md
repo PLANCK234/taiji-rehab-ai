@@ -63,6 +63,8 @@ The additive migration permits the `patient` user role and creates `demo_patient
 
 ## Synthetic patient self-report revisions `0010_demo_patient_report` (2026-11-05)
 
+`api_tokens` (0026, ADR-0032) stores Bearer access/refresh credentials for the mini-program as SHA-256 `token_hash` only, with `user_id`, `family_id`, `kind` (`access|refresh`), `expires_at`, `rotated_at` and `revoked_at`; rotation marks the used refresh row, reuse revokes the family. Rows are credentials, not research evidence; downgrade drops the table. 0026 also adds nullable patient-report `rpe` (6–20) and `difficulty` (`too_easy|suitable|too_hard`), allowed only for `performed`; null means unknown, and downgrade is refused while any value is stored.
+
 `demo_patient_report_revisions` stores append-only patient-authored snapshots under a stable `report_id` and increasing `revision_no`: occurred time, explicit activity state (`performed|not_performed|unknown`), optional actual minutes only if performed, explicit discomfort state (`reported|none|unknown`), description only if reported, synthetic correction reason, actor and UTC record time. No row means unknown; a null duration remains unknown and an explicit `none` is not inferred from silence. This separate source never creates or modifies staff `training_sessions`, completion, safety-event classification or a clinical plan. Current simulated consent is needed for new writes; a revoked binding blocks patient access. Free-text discomfort is not included in existing coded CSV export. Migration is additive; populated database downgrade is not approved.
 
 ## Manual synthetic cycles `0011_synthetic_cycles` (backend checkpoint, 2026-11-06)

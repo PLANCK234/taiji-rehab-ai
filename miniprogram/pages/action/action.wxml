@@ -1,0 +1,39 @@
+<view class="page">
+  <tj-card wx:if="{{!found}}">
+    <tj-empty-state title="未找到该动作" description="页面已过期，请返回动作库重新打开" action-text="返回" bind:action="onBack" />
+  </tj-card>
+
+  <block wx:else>
+    <tj-card tone="hero">
+      <view class="row gap">
+        <view class="action__icon">太极</view>
+        <view>
+          <view class="title-xl">{{item.name}}</view>
+          <view class="row gap action__chips">
+            <tj-chip wx:if="{{gradeLabel}}" text="{{gradeLabel}}" tone="amber" />
+            <tj-chip text="{{item.category}}" tone="blue" />
+            <tj-chip wx:if="{{item.source === 'catalog'}}" text="DEMO_ONLY" tone="gray" />
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{item.explanation}}" class="text-2 section-gap">{{item.explanation}}</view>
+    </tj-card>
+
+    <tj-card class="section-gap" title="教学视频">
+      <view class="action__video">
+        <text class="action__play">▶</text>
+        <text class="muted">{{videoText}}</text>
+      </view>
+    </tj-card>
+
+    <tj-card class="section-gap" title="动作要领">
+      <view wx:if="{{item.steps.length === 0}}" class="muted">要领待研究人员补充；请跟随现场示范练习。</view>
+      <view wx:for="{{item.steps}}" wx:key="*this" class="action__step row">
+        <view class="action__step-no">{{index + 1}}</view>
+        <view class="action__step-text">{{item}}</view>
+      </view>
+    </tj-card>
+
+    <view class="safety-tip section-gap">练习中如出现头晕、胸闷、疼痛等不适，请立即停止并告知医护人员。</view>
+  </block>
+</view>

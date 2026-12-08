@@ -1,5 +1,7 @@
 # Requirements traceability
 
+AT-MP-01 / DEMO-V2-86：[ADR-0032](decisions/0032-miniprogram-bearer-tokens.md)；`backend/app/bearer.py`、`token_api.py`、`overview_api.py`、`api.py`（current_auth/require_csrf）、0026 迁移；`backend/tests/test_bearer_auth.py`（Bearer 正常/过期/撤销/轮换与重放/越权/Cookie 仍需 CSRF/Bearer 免 CSRF/聚合接口）与 `test_bearer_postgres.py`（并发刷新行锁、0026 回滚守卫）；`miniprogram/`（`npm run check`、`npm run typecheck`、`npm test` 23 项）。2026-12-08 本机：Ruff 通过、pytest 151 passed / 11 skipped、`scripts/run_eng04_integration.py` 迁移 up/check/down/up 与 PG 12 passed。微信开发者工具与真机未验证。
+
 AT-CLIN-DOC-01 / DEMO-V2-67：[伦理依据及公开副本](evidence/CKLL-20260904.md)、[临床AI待开发计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md)、[ADR-0028](decisions/0028-authorized-clinical-ai-development.md)；AGENTS/PRD/范围/问题/任务/模型生命周期已同步。仅声明文档与证据检查，不复用旧单测数字冒充本轮新算法实现。
 
 AT-AI-MEASURE-03 / DEMO-V2-65：`frontend/lib/sppb.ts`、`ai-assessment/sppb-panel.tsx`与page/pose-client接线；纯逻辑/组件及实际浏览器见 [网页验收](testing/SPPB_UI_VALIDATION.md)；无新迁移或医学评分规则。

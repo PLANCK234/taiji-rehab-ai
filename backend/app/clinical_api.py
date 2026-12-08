@@ -876,12 +876,8 @@ def experiment_detail(
     return result
 
 
-@router.get("/patient/clinical-plan")
-def patient_plan(auth: AuthContext = Depends(current_auth), db: Session = Depends(get_db)) -> dict:
-    if auth.user.role != "patient":
-        raise HTTPException(403, "patient scope required")
-    participant = own_participant(db, auth)
-    require_demo_consent(db, participant.id)
+def published_patient_plan(db: Session, participant: Participant) -> dict:
+    """Current usable published plan snapshot for one participant; no audit or commit."""
     event = db.scalar(
         select(ClinicalChange)
         .join(ClinicalDecision)
@@ -922,6 +918,16 @@ def patient_plan(auth: AuthContext = Depends(current_auth), db: Session = Depend
             "functional_level": row.result["functional_level"],
             "quality_grade": row.result["quality_grade"],
         }
+    return result
+
+
+@router.get("/patient/clinical-plan")
+def patient_plan(auth: AuthContext = Depends(current_auth), db: Session = Depends(get_db)) -> dict:
+    if auth.user.role != "patient":
+        raise HTTPException(403, "patient scope required")
+    participant = own_participant(db, auth)
+    require_demo_consent(db, participant.id)
+    result = published_patient_plan(db, participant)
     audit(db, "read", "patient_clinical_plan", "allowed", auth.user.id, participant.id)
     db.commit()
     return result

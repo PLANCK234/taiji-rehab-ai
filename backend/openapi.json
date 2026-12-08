@@ -2084,6 +2084,161 @@
         "title": "PatientHomeView",
         "type": "object"
       },
+      "PatientOverview": {
+        "properties": {
+          "clinical_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatientPlanSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clinical_plan_state": {
+            "enum": [
+              "published",
+              "unavailable"
+            ],
+            "title": "Clinical Plan State",
+            "type": "string"
+          },
+          "consent_current": {
+            "title": "Consent Current",
+            "type": "boolean"
+          },
+          "feedback_state": {
+            "enum": [
+              "no_task",
+              "not_recorded",
+              "recorded"
+            ],
+            "title": "Feedback State",
+            "type": "string"
+          },
+          "kind": {
+            "const": "patient",
+            "default": "patient",
+            "title": "Kind",
+            "type": "string"
+          },
+          "latest_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatientReportView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publication": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicationView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recent": {
+            "$ref": "#/components/schemas/RecentActivityView"
+          },
+          "study_code": {
+            "title": "Study Code",
+            "type": "string"
+          },
+          "teaching_video": {
+            "$ref": "#/components/schemas/TeachingVideoView"
+          }
+        },
+        "required": [
+          "study_code",
+          "consent_current",
+          "publication",
+          "clinical_plan_state",
+          "clinical_plan",
+          "teaching_video",
+          "feedback_state",
+          "latest_report",
+          "recent"
+        ],
+        "title": "PatientOverview",
+        "type": "object"
+      },
+      "PatientPlanSnapshot": {
+        "properties": {
+          "decision_id": {
+            "format": "uuid",
+            "title": "Decision Id",
+            "type": "string"
+          },
+          "evidence_type": {
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "functional_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Functional Level"
+          },
+          "marker": {
+            "const": "DEMO_ONLY",
+            "title": "Marker",
+            "type": "string"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "policy_id": {
+            "format": "uuid",
+            "title": "Policy Id",
+            "type": "string"
+          },
+          "publication_revision": {
+            "title": "Publication Revision",
+            "type": "integer"
+          },
+          "quality_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality Grade"
+          },
+          "selected_plan": {
+            "additionalProperties": true,
+            "title": "Selected Plan",
+            "type": "object"
+          }
+        },
+        "required": [
+          "decision_id",
+          "policy_id",
+          "publication_revision",
+          "marker",
+          "origin",
+          "evidence_type",
+          "selected_plan",
+          "functional_level",
+          "quality_grade"
+        ],
+        "title": "PatientPlanSnapshot",
+        "type": "object"
+      },
       "PatientPoseCounts": {
         "additionalProperties": false,
         "properties": {
@@ -2144,6 +2299,22 @@
               }
             ],
             "title": "Change Reason"
+          },
+          "difficulty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "too_easy",
+                  "suitable",
+                  "too_hard"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
           },
           "discomfort_note": {
             "anyOf": [
@@ -2219,6 +2390,17 @@
           "revision_no": {
             "title": "Revision No",
             "type": "integer"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
           }
         },
         "required": [
@@ -2278,6 +2460,22 @@
             ],
             "title": "Change Reason"
           },
+          "difficulty": {
+            "anyOf": [
+              {
+                "enum": [
+                  "too_easy",
+                  "suitable",
+                  "too_hard"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difficulty"
+          },
           "discomfort_note": {
             "anyOf": [
               {
@@ -2331,6 +2529,19 @@
               }
             ],
             "title": "Publication Version"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "maximum": 20.0,
+                "minimum": 6.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
           }
         },
         "required": [
@@ -3183,6 +3394,30 @@
         "title": "PublicationWrite",
         "type": "object"
       },
+      "RecentActivityView": {
+        "description": "Observed counts of the patient's own reports; deliberately not a completion rate.",
+        "properties": {
+          "performed": {
+            "title": "Performed",
+            "type": "integer"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "window_days",
+          "reports",
+          "performed"
+        ],
+        "title": "RecentActivityView",
+        "type": "object"
+      },
       "Reference": {
         "additionalProperties": false,
         "properties": {
@@ -3313,6 +3548,22 @@
           "value"
         ],
         "title": "ReferenceDose",
+        "type": "object"
+      },
+      "RefreshRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "refresh_token": {
+            "maxLength": 256,
+            "minLength": 8,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest",
         "type": "object"
       },
       "ReportReviewView": {
@@ -4051,6 +4302,115 @@
         "title": "StaffCreate",
         "type": "object"
       },
+      "StaffOverview": {
+        "properties": {
+          "kind": {
+            "const": "staff",
+            "default": "staff",
+            "title": "Kind",
+            "type": "string"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/StaffParticipantSummary"
+            },
+            "title": "Participants",
+            "type": "array"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "participants"
+        ],
+        "title": "StaffOverview",
+        "type": "object"
+      },
+      "StaffParticipantSummary": {
+        "properties": {
+          "grade": {
+            "anyOf": [
+              {
+                "enum": [
+                  "I",
+                  "II",
+                  "III",
+                  "IV",
+                  "UNASSESSED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade"
+          },
+          "grade_rule_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade Rule Version"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "run_started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Started At"
+          },
+          "run_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "in_progress",
+                  "paused",
+                  "awaiting_feedback",
+                  "completed",
+                  "stopped"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Status"
+          },
+          "study_code": {
+            "title": "Study Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "study_code",
+          "grade",
+          "grade_rule_version",
+          "run_status",
+          "run_started_at"
+        ],
+        "title": "StaffParticipantSummary",
+        "type": "object"
+      },
       "StudyView": {
         "properties": {
           "code": {
@@ -4068,6 +4428,64 @@
           "code"
         ],
         "title": "StudyView",
+        "type": "object"
+      },
+      "TeachingVideoView": {
+        "description": "No reviewed teaching video is served by the backend yet.",
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "status": {
+            "const": "awaiting_review",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "status"
+        ],
+        "title": "TeachingVideoView",
+        "type": "object"
+      },
+      "TokenView": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "refresh_expires_in": {
+            "title": "Refresh Expires In",
+            "type": "integer"
+          },
+          "refresh_token": {
+            "title": "Refresh Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserView"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "refresh_token",
+          "refresh_expires_in",
+          "user"
+        ],
+        "title": "TokenView",
         "type": "object"
       },
       "TrainWrite": {
@@ -5368,6 +5786,114 @@
         "summary": "Me"
       }
     },
+    "/api/v1/auth/token": {
+      "post": {
+        "operationId": "issue_token_api_v1_auth_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Issue Token"
+      }
+    },
+    "/api/v1/auth/token/refresh": {
+      "post": {
+        "operationId": "refresh_token_api_v1_auth_token_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh Token"
+      }
+    },
+    "/api/v1/auth/token/revoke": {
+      "post": {
+        "description": "Sign a device out; unknown tokens also return 204 so validity is not disclosed.",
+        "operationId": "revoke_token_api_v1_auth_token_revoke_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Token"
+      }
+    },
     "/api/v1/clinical-decisions/{decision_id}/overrides": {
       "post": {
         "operationId": "override_api_v1_clinical_decisions__decision_id__overrides_post",
@@ -5848,6 +6374,39 @@
           }
         },
         "summary": "Stop Demo Run"
+      }
+    },
+    "/api/v1/me/overview": {
+      "get": {
+        "operationId": "my_overview_api_v1_me_overview_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "patient": "#/components/schemas/PatientOverview",
+                      "staff": "#/components/schemas/StaffOverview"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PatientOverview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StaffOverview"
+                    }
+                  ],
+                  "title": "Response My Overview Api V1 Me Overview Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "My Overview"
       }
     },
     "/api/v1/participants": {

@@ -931,3 +931,11 @@ CSV 校验和当前视频派生值重算后先进入待确认内存状态，只�
 - 基于 `bc6bbd8` 实测：后端140/9skip、PG10（0001→0025升/check/降/升）、ml14、前端150、构建、完整Chrome26；`check_handoff.py` 失败（HANDOFF缺字段）。
 - 修复：临床写入被拒后同键重试500→409；clinical-performance N+1；引用摘要缺失样本数显示为0；/demo-actions拒绝无审计；补3个未测端点。修复后后端145/9skip、前端152。
 - 68～71据实际联测标DONE（工程/合成）；分支落后origin/main 27提交，合并列为DEMO-V2-85。未加迁移、未推送；见[审计](testing/GAP_AUDIT_2026-12-08.md)。
+
+## 2026-12-08 · DEMO-V2-86 微信小程序首版与 Bearer 令牌
+
+- 工作树实际检出为 `main`，按指示改为基于 `feat/human-ui-miniprogram-pose`（无本地提交，未丢失工作）。
+- 后端：ADR-0032、迁移 0026、Bearer 签发/轮换/重放检测/撤销、仅 Bearer 免 CSRF、`/me/overview`、患者报告 RPE/难度；解绑/停用/改密同时撤销令牌。
+- 小程序：原生 + TS，参考图蓝白令牌；登录、今日训练、动作库/详情、跟练、反馈、记录、我的、隐私；工作人员只读列表。
+- 验证：Ruff；pytest 151 passed / 11 skipped；PG 集成 12 passed；小程序 check、typecheck、23 单测。开发者工具与真机未运行。
+

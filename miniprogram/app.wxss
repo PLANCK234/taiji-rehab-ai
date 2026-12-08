@@ -1,0 +1,106 @@
+/*
+ * Design tokens translated from the user-supplied “今日太极训练” reference (blue/white).
+ * 375px design width: 1px ≈ 2rpx. Touch targets ≥ 88rpx (44px).
+ */
+page {
+  --primary: #1f6fff;
+  --primary-strong: #0f5ad8;
+  --primary-grad: linear-gradient(135deg, #3b8cff 0%, #1565f0 100%);
+  --primary-soft: #eaf2ff;
+  --bg: #f2f6fc;
+  --surface: #ffffff;
+  --surface-2: #f6f9fe;
+  --line: #e3eaf5;
+  --ink: #1a2233;
+  --ink-2: #4a5568;
+  --ink-3: #8a94a6;
+  --amber: #a86b00;
+  --amber-soft: #fff5dc;
+  --red: #d9483b;
+  --red-soft: #fdecea;
+  --green: #1f9d6b;
+  --green-soft: #e6f6ef;
+  --night: #1f2733;
+  --radius-s: 20rpx;
+  --radius-m: 28rpx;
+  --radius-l: 40rpx;
+  --shadow: 0 2rpx 4rpx rgba(26, 34, 51, 0.04), 0 12rpx 40rpx rgba(31, 111, 255, 0.08);
+  --touch: 88rpx;
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 30rpx;
+  line-height: 1.5;
+}
+
+.page { padding: 24rpx 28rpx 64rpx; box-sizing: border-box; }
+.demo-banner {
+  margin-bottom: 20rpx; padding: 12rpx 20rpx; border-radius: var(--radius-s);
+  background: var(--night); color: #fff; font-size: 24rpx;
+}
+.title-xl { font-size: 44rpx; font-weight: 700; color: var(--ink); }
+.title-l { font-size: 36rpx; font-weight: 700; color: var(--ink); }
+.title-m { font-size: 32rpx; font-weight: 600; color: var(--ink); }
+.muted { color: var(--ink-3); font-size: 26rpx; }
+.text-2 { color: var(--ink-2); }
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.gap { gap: 16rpx; }
+.stack > view + view { margin-top: 20rpx; }
+.section-gap { margin-top: 24rpx; }
+
+/* Buttons: native <button> reset + pressed (hover-class) + disabled + loading. */
+button { margin: 0; padding: 0; line-height: 1.2; }
+button::after { border: none; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 12rpx;
+  min-height: var(--touch); padding: 0 32rpx; border-radius: 999rpx;
+  font-size: 32rpx; font-weight: 600; box-sizing: border-box;
+}
+.btn-primary { background: var(--primary-grad); color: #fff; box-shadow: 0 10rpx 24rpx rgba(31, 111, 255, 0.28); }
+.btn-secondary { background: var(--primary-soft); color: var(--primary); }
+.btn-ghost { background: var(--surface); color: var(--ink-2); border: 2rpx solid var(--line); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-block { width: 100%; }
+.btn-l { min-height: 104rpx; font-size: 36rpx; }
+.btn[disabled] { opacity: 0.5; box-shadow: none; }
+.pressed { opacity: 0.72; transform: scale(0.98); }
+.pressed-row { background: var(--surface-2); }
+
+/* Inputs */
+.field { margin-top: 24rpx; }
+.field-label { font-size: 28rpx; color: var(--ink-2); margin-bottom: 12rpx; }
+.input {
+  min-height: var(--touch); padding: 0 28rpx; border-radius: var(--radius-m);
+  background: var(--surface-2); border: 2rpx solid var(--line); font-size: 32rpx; box-sizing: border-box;
+}
+.textarea {
+  width: 100%; min-height: 160rpx; padding: 20rpx 28rpx; border-radius: var(--radius-m);
+  background: var(--surface-2); border: 2rpx solid var(--line); font-size: 30rpx; box-sizing: border-box;
+}
+.error-text { color: var(--red); font-size: 26rpx; margin-top: 12rpx; }
+
+/* Segmented choice (pill tabs, as the grade tabs in the reference). */
+.segments { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.segment {
+  min-height: 76rpx; padding: 0 28rpx; border-radius: 999rpx; display: flex; align-items: center;
+  background: var(--surface); border: 2rpx solid var(--line); color: var(--ink-2); font-size: 28rpx;
+}
+.segment.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+.segment.missing.active { background: var(--ink-2); border-color: var(--ink-2); }
+
+/* Skeleton loading blocks */
+.skeleton {
+  border-radius: var(--radius-m);
+  background: linear-gradient(90deg, #e8eef8 25%, #f3f7fd 37%, #e8eef8 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
+}
+.skeleton-hero { height: 420rpx; }
+.skeleton-line { height: 120rpx; margin-top: 20rpx; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+.safety-tip {
+  padding: 16rpx 20rpx; border-radius: var(--radius-s); background: var(--amber-soft);
+  color: var(--amber); font-size: 26rpx;
+}

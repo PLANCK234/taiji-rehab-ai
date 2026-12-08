@@ -1,0 +1,4 @@
+.records__sub { margin: 8rpx 0 24rpx; }
+.records__item { background: var(--surface); border-radius: var(--radius-l); padding: 28rpx; margin-bottom: 20rpx; box-shadow: var(--shadow); }
+.records__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8rpx 24rpx; margin-top: 16rpx; font-size: 28rpx; color: var(--ink-2); }
+.records__note { margin-top: 12rpx; font-size: 28rpx; }
