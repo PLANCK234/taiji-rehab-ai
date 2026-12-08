@@ -208,3 +208,7 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 ## DEMO-V2-73 准备检测第一阶段
 
 无API或数据库变更。准备页仅在原型开关与主动摄像头预览就绪时加载已有同源模型，不调用姿态保存/反馈/训练接口；检测结果仅当前组件状态，不返回到任务摘要。不新增上传或评分接口。
+
+## DEMO-V2-73 准备语音
+
+无API/字段变化。SpeechSynthesis仅播报固定准备状态，使用localService为true的中文声音；不读取或提交反馈、账号、训练摘要，不使用云端语音或麦克风，平台不支持时保持文字。

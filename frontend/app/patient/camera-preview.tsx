@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { useLocalCamera } from "./use-local-camera";
 import { usePreparationFraming } from "./use-preparation-framing";
 import { framingMessages } from "./preparation-framing";
+import PreparationSpeech from "./preparation-speech";
 import styles from "./camera-preview.module.css";
 
 export default function CameraPreview({ framingEnabled = false }: { framingEnabled?: boolean }) {
@@ -38,10 +39,12 @@ export default function CameraPreview({ framingEnabled = false }: { framingEnabl
 
 function PreparationDetection({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   const { detection, retry } = usePreparationFraming(videoRef, true);
+  const text = detection.phase === "loading" || detection.phase === "idle" ? "正在加载本地检测模型…"
+    : detection.phase === "error" ? "入镜检测暂不可用，摄像头预览仍可使用。请重试检测或手动继续。"
+      : framingMessages[detection.framing];
   return <>
-    <p role="status">{detection.phase === "loading" || detection.phase === "idle" ? "正在加载本地检测模型…"
-      : detection.phase === "error" ? "入镜检测暂不可用，摄像头预览仍可使用。请重试检测或手动继续。"
-        : framingMessages[detection.framing]}</p>
+    <p role="status">{text}</p>
+    <PreparationSpeech text={text} />
     {detection.phase === "error" ? <button type="button" onClick={retry}>重试入镜检测</button> : null}
   </>;
 }

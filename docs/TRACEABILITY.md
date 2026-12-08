@@ -324,3 +324,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 ## DEMO-V2-73 第一阶段 / AT-PAT-11
 
 `preparation-framing.ts`纯分类/稳定控制，`use-preparation-framing.ts`模型生命周期/故障重试/停滞保护，`camera-preview.tsx`文字状态；`task-feedback.tsx`透传原型开关。纯逻辑及hook测试覆盖低置信/越界/未知、稳定与撤回、迟到关闭、故障重试；`e2e/journey.real.ts`使用合成黑画面及真实模型验证故障恢复、未检出、切步停止且无写入。见[证据](testing/PREPARATION-FRAMING.md)。
+
+## DEMO-V2-73 第二阶段 / AT-PAT-12
+
+`local-speech.ts`筛选/限频/队列取消，`preparation-speech.tsx`默认关闭、声音列表/降级和生命周期；接入准备状态的同一文字。单测及`journey.real.ts`覆盖启用/重播/取消和仅本机声音；浏览器使用模拟语音接口、不声称真实听感。详见[验证](testing/PREPARATION-SPEECH.md)。

@@ -46,11 +46,30 @@ test("patient four-step shell keeps drafts and never starts training on desktop 
 });
 
 test("preparation detects synthetic empty frames, retries the real model and never writes training", async ({ page }) => {
+  const spoken: { text: string; local: boolean }[] = [];
+  let cancelled = 0;
+  await page.exposeFunction("recordSpeech", (text: string, local: boolean) => spoken.push({ text, local }));
+  await page.exposeFunction("recordSpeechCancel", () => { cancelled++; });
   const blocked: string[] = [];
   const externalRequests: string[] = [];
   const externalResponses: string[] = [];
   await page.exposeFunction("reportBlockedConnection", (uri: string) => blocked.push(uri));
   await page.addInitScript(() => {
+    const probe = window as unknown as {
+      recordSpeech: (text: string, local: boolean) => Promise<void>; recordSpeechCancel: () => Promise<void>;
+    };
+    const synth = Object.assign(new EventTarget(), {
+      getVoices: () => [
+        { lang: "zh-CN", localService: false, name: "Synthetic cloud" },
+        { lang: "zh-CN", localService: true, name: "Synthetic local" },
+      ],
+      speak: (u: SpeechSynthesisUtterance) => { void probe.recordSpeech(u.text, u.voice?.localService === true); },
+      cancel: () => { void probe.recordSpeechCancel(); },
+    });
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: synth });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: class {
+      text: string; constructor(text: string) { this.text = text; }
+    } });
     document.addEventListener("securitypolicyviolation", (event) => {
       if (event.effectiveDirective === "connect-src") {
         void (window as unknown as { reportBlockedConnection: (uri: string) => Promise<void> }).reportBlockedConnection(event.blockedURI);
@@ -88,10 +107,22 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   await page.unroute(model);
   await page.getByRole("button", { name: "重试入镜检测", exact: true }).click();
   await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
+  expect(spoken).toEqual([]);
+  await page.getByRole("button", { name: "开启语音提示", exact: true }).click();
+  await expect.poll(() => spoken.length).toBe(1);
+  expect(spoken[0]).toEqual({ text: "暂未识别到人体，请检查摄像头方向和光线。", local: true });
+  await page.getByRole("button", { name: "重播当前提示", exact: true }).click();
+  await expect.poll(() => spoken.length).toBe(2);
+  await page.getByRole("button", { name: "关闭语音提示", exact: true }).click();
+  await expect(page.getByRole("button", { name: "重播当前提示", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "开启语音提示", exact: true }).click();
+  await expect.poll(() => spoken.length).toBe(3);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "3. 训练", exact: true }).click();
   expect(await track.evaluate((t) => t.readyState)).toBe("ended");await track.dispose();
+  await expect.poll(() => cancelled).toBeGreaterThanOrEqual(3);
+  expect(spoken.every((u) => u.local)).toBe(true);
   await page.getByRole("button", { name: "2. 准备", exact: true }).click();
   await expect(page.getByText("摄像头尚未打开", { exact: true })).toBeVisible();
   await expect(page.getByText("打开摄像头后进行本机入镜检测。", { exact: true })).toBeVisible();
