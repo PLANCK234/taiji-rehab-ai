@@ -41,7 +41,8 @@ export default function TeachingPlayer({ videos: allVideos, taskActions = [], ac
 
   useEffect(() => {
     const element = player.current;
-    return () => { playRequest.current++; element?.pause(); };
+    const requests = playRequest;
+    return () => { requests.current++; element?.pause(); };
   }, [video?.id, attempt]);
 
   if (!allVideos.length) return null;
