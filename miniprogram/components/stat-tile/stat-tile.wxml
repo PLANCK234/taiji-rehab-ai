@@ -1,0 +1,4 @@
+<view class="tj-stat {{unknown ? 'tj-stat--unknown' : ''}}">
+  <view class="tj-stat__value">{{value}}</view>
+  <view class="tj-stat__label">{{label}}</view>
+</view>

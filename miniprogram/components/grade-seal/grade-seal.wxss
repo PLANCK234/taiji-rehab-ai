@@ -1,0 +1,4 @@
+.tj-seal { width: 88rpx; height: 88rpx; border-radius: 22rpx; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; box-shadow: 0 8rpx 20rpx rgba(31, 111, 255, 0.25); flex-shrink: 0; }
+.tj-seal--unknown { background: #e3e8f0; box-shadow: none; }
+.tj-seal__text { color: #fff; font-size: 40rpx; font-weight: 700; }
+.tj-seal--unknown .tj-seal__text { color: var(--ink-3); font-size: 30rpx; }

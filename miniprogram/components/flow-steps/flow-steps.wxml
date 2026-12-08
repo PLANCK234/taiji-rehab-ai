@@ -1,0 +1,6 @@
+<view class="tj-flow">
+  <view wx:for="{{steps}}" wx:key="*this" class="tj-flow__item {{index < current ? 'done' : ''}} {{index === current ? 'current' : ''}}">
+    <view class="tj-flow__dot">{{index < current ? '✓' : index + 1}}</view>
+    <text class="tj-flow__label">{{item}}</text>
+  </view>
+</view>

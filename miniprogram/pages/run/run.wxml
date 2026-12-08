@@ -1,0 +1,52 @@
+<view class="page run">
+  <view wx:if="{{state === 'loading'}}">
+    <view class="skeleton skeleton-hero"></view>
+  </view>
+
+  <tj-card wx:elif="{{state === 'error'}}">
+    <tj-empty-state tone="error" title="无法开始跟练" description="{{errorMessage}}" action-text="重新加载" bind:action="onRetry" />
+  </tj-card>
+
+  <tj-card wx:elif="{{state === 'empty'}}">
+    <tj-empty-state title="暂无可跟练的动作" description="医护人员发布训练任务后即可开始" action-text="返回" bind:action="onBack" />
+  </tj-card>
+
+  <block wx:else>
+    <view class="row between run__top">
+      <text class="muted">第 {{index + 1}} / {{items.length}} 个动作</text>
+      <text class="run__clock {{paused ? 'paused' : ''}}">{{paused ? '已暂停 · ' : ''}}{{clockText}}</text>
+    </view>
+    <view class="run__bar"><view class="run__bar-fill" style="width: {{progress}}%"></view></view>
+
+    <view class="run__stage">
+      <view class="run__index">{{current.index}}</view>
+      <view class="run__name">{{current.name}}</view>
+      <view class="run__category">{{current.category}}</view>
+      <view wx:if="{{current.steps.length > 0}}" class="run__steps">
+        <view wx:for="{{current.steps}}" wx:key="*this" class="run__step">{{index + 1}}. {{item}}</view>
+      </view>
+      <view wx:else class="run__hint">跟随现场示范，动作缓慢连贯，呼吸自然</view>
+    </view>
+
+    <view class="safety-tip section-gap">如感到头晕、胸闷、疼痛或站立不稳，请立即停止并告知医护人员。</view>
+
+    <!-- Two-step stop confirmation inside the page (no system modal). -->
+    <view wx:if="{{confirmStop}}" class="run__confirm" role="alertdialog">
+      <view class="title-m">确定停止本次训练？</view>
+      <view class="muted">停止后将进入训练反馈，可如实记录完成情况。</view>
+      <view class="row gap section-gap">
+        <button class="btn btn-ghost run__half" hover-class="pressed" bindtap="onCancelStop">继续训练</button>
+        <button class="btn btn-danger run__half" hover-class="pressed" bindtap="onConfirmStop">确认停止</button>
+      </view>
+    </view>
+
+    <view wx:else class="run__controls">
+      <view class="row gap">
+        <button class="btn btn-ghost run__half" hover-class="pressed" disabled="{{index === 0}}" bindtap="onPrevious">上一动作</button>
+        <button class="btn btn-secondary run__half" hover-class="pressed" bindtap="onTogglePause">{{paused ? '继续' : '暂停'}}</button>
+      </view>
+      <button class="btn btn-primary btn-block btn-l section-gap" hover-class="pressed" disabled="{{paused}}" bindtap="onNext">{{isLast ? '完成训练' : '下一动作'}}</button>
+      <button class="btn btn-ghost btn-block section-gap run__stop" hover-class="pressed" bindtap="onAskStop">停止训练</button>
+    </view>
+  </block>
+</view>

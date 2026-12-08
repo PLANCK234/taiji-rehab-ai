@@ -1,0 +1,44 @@
+<view class="page library">
+  <view class="library__search row">
+    <text class="library__search-icon">⌕</text>
+    <input class="library__search-input" value="{{query}}" placeholder="输入动作名字搜索" confirm-type="search" bindinput="onSearch" />
+    <text wx:if="{{query}}" class="library__clear" hover-class="pressed" bindtap="onClearSearch">清除</text>
+  </view>
+
+  <scroll-view wx:if="{{staff}}" scroll-x class="library__grades" enable-flex>
+    <view wx:for="{{gradeTabs}}" wx:key="value" class="segment {{activeGrade === item.value ? 'active' : ''}}" hover-class="pressed" data-value="{{item.value}}" bindtap="onGrade">{{item.label}}</view>
+  </scroll-view>
+
+  <view wx:if="{{state === 'loading'}}" class="library__grid library__grid--full">
+    <view class="skeleton library__skeleton"></view>
+    <view class="skeleton library__skeleton"></view>
+    <view class="skeleton library__skeleton"></view>
+    <view class="skeleton library__skeleton"></view>
+  </view>
+
+  <tj-card wx:elif="{{state === 'error'}}">
+    <tj-empty-state tone="error" title="动作库加载失败" description="{{errorMessage}}" action-text="重新加载" bind:action="onRetry" />
+  </tj-card>
+
+  <view wx:else class="library__body">
+    <scroll-view wx:if="{{categories.length > 2}}" scroll-y class="library__rail">
+      <view wx:for="{{categories}}" wx:key="*this" class="library__rail-item {{activeCategory === item ? 'active' : ''}}" hover-class="pressed" data-value="{{item}}" bindtap="onCategory">{{item}}</view>
+    </scroll-view>
+    <view class="library__main">
+      <view class="title-l library__heading">{{staff ? '太极动作（DEMO_ONLY）' : '我的已发布动作'}}</view>
+      <view wx:if="{{!staff}}" class="muted library__note">仅显示医护人员发布给你的动作；完整动作库由研究人员维护。</view>
+      <view wx:if="{{items.length === 0}}">
+        <tj-empty-state
+          title="{{total === 0 ? '暂无动作' : '没有匹配的动作'}}"
+          description="{{total === 0 ? '医护人员发布后会显示在这里' : '换个关键词或筛选条件试试'}}"
+          action-text="{{total === 0 ? '重新加载' : '清除筛选'}}"
+          bind:action="onEmptyAction" />
+      </view>
+      <view class="library__grid">
+        <tj-action-card wx:for="{{items}}" wx:key="id"
+          item-id="{{item.id}}" name="{{item.name}}" grade="{{item.grade || ''}}" category="{{item.category}}"
+          step-count="{{item.steps.length}}" explained="{{!!item.explanation}}" bind:select="onSelect" />
+      </view>
+    </view>
+  </view>
+</view>

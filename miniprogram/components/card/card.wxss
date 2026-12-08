@@ -1,0 +1,5 @@
+.tj-card { background: var(--surface); border-radius: var(--radius-l); padding: 32rpx; box-shadow: var(--shadow); }
+.tj-card--hero { background: linear-gradient(160deg, #ffffff 0%, #eef5ff 100%); }
+.tj-card__head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20rpx; }
+.tj-card__title { font-size: 34rpx; font-weight: 700; color: var(--ink); }
+.tj-card__subtitle { font-size: 26rpx; color: var(--ink-3); margin-top: 4rpx; }

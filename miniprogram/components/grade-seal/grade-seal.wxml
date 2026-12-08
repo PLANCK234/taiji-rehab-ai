@@ -1,0 +1,3 @@
+<view class="tj-seal {{label === '未' ? 'tj-seal--unknown' : ''}}" aria-label="功能等级">
+  <text class="tj-seal__text">{{label}}</text>
+</view>

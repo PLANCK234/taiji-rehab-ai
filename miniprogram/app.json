@@ -1,0 +1,43 @@
+{
+  "pages": [
+    "pages/today/today",
+    "pages/login/login",
+    "pages/library/library",
+    "pages/action/action",
+    "pages/run/run",
+    "pages/feedback/feedback",
+    "pages/records/records",
+    "pages/mine/mine",
+    "pages/privacy/privacy"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#f2f6fc",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "太极康复",
+    "backgroundColor": "#f2f6fc",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8a94a6",
+    "selectedColor": "#1f6fff",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/today/today", "text": "训练" },
+      { "pagePath": "pages/records/records", "text": "记录" },
+      { "pagePath": "pages/mine/mine", "text": "我的" }
+    ]
+  },
+  "usingComponents": {
+    "tj-card": "/components/card/card",
+    "tj-chip": "/components/chip/chip",
+    "tj-grade-seal": "/components/grade-seal/grade-seal",
+    "tj-flow-steps": "/components/flow-steps/flow-steps",
+    "tj-action-card": "/components/action-card/action-card",
+    "tj-stat-tile": "/components/stat-tile/stat-tile",
+    "tj-empty-state": "/components/empty-state/empty-state"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

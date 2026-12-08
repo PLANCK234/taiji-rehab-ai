@@ -1,0 +1,25 @@
+.run__top { margin-bottom: 12rpx; }
+.run__clock { font-size: 36rpx; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.run__clock.paused { color: var(--amber); }
+.run__bar { height: 16rpx; border-radius: 999rpx; background: #e3e8f0; overflow: hidden; }
+.run__bar-fill { height: 100%; background: var(--primary-grad); transition: width 0.3s ease; }
+.run__stage {
+  margin-top: 28rpx; padding: 48rpx 36rpx; border-radius: var(--radius-l); background: var(--primary-grad);
+  color: #fff; text-align: center; box-shadow: 0 16rpx 40rpx rgba(31, 111, 255, 0.28); min-height: 520rpx; box-sizing: border-box;
+}
+.run__index {
+  width: 96rpx; height: 96rpx; margin: 0 auto; border-radius: 50%; background: rgba(255, 255, 255, 0.2);
+  font-size: 40rpx; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.run__name { margin-top: 24rpx; font-size: 64rpx; font-weight: 800; letter-spacing: 4rpx; }
+.run__category { margin-top: 8rpx; font-size: 28rpx; opacity: 0.85; }
+.run__steps { margin-top: 28rpx; text-align: left; }
+.run__step { font-size: 32rpx; line-height: 1.6; margin-top: 8rpx; }
+.run__hint { margin-top: 32rpx; font-size: 32rpx; opacity: 0.92; }
+.run__controls { margin-top: 28rpx; }
+.run__half { flex: 1; }
+.run__stop { color: var(--red); border-color: var(--red-soft); }
+.run__confirm {
+  margin-top: 28rpx; padding: 32rpx; border-radius: var(--radius-l); background: var(--surface);
+  border: 4rpx solid var(--red-soft); box-shadow: var(--shadow);
+}

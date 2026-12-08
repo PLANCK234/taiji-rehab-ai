@@ -1,0 +1,70 @@
+<view class="page">
+  <view wx:if="{{state === 'loading'}}">
+    <view class="skeleton skeleton-line"></view>
+    <view class="skeleton skeleton-hero"></view>
+  </view>
+
+  <tj-card wx:elif="{{state === 'error'}}">
+    <tj-empty-state tone="error" title="暂不能记录" description="{{errorMessage}}" action-text="重新加载" bind:action="onRetryLoad" />
+  </tj-card>
+
+  <tj-card wx:elif="{{state === 'staff'}}">
+    <tj-empty-state title="工作人员账号仅查看" description="训练反馈由患者本人填写；人员观察请在 Web 工作台录入" />
+  </tj-card>
+
+  <block wx:else>
+    <view class="title-xl">训练反馈</view>
+    <view wx:if="{{summary}}" class="muted fb__summary">{{summary}}</view>
+    <view class="muted fb__summary">如实填写即可；不确定的项目请选择“缺失”，不会被当作 0 或正常。</view>
+
+    <tj-card class="section-gap" title="1. 本次是否完成训练">
+      <view class="segments">
+        <view class="segment {{activity === 'performed' ? 'active' : ''}}" hover-class="pressed" data-field="activity" data-value="performed" bindtap="pick">完成了</view>
+        <view class="segment {{activity === 'not_performed' ? 'active' : ''}}" hover-class="pressed" data-field="activity" data-value="not_performed" bindtap="pick">没有训练</view>
+        <view class="segment missing {{activity === 'unknown' ? 'active' : ''}}" hover-class="pressed" data-field="activity" data-value="unknown" bindtap="pick">缺失</view>
+      </view>
+      <view wx:if="{{activity === 'performed'}}" class="field">
+        <view class="field-label">实际训练时长（分钟，留空 = 缺失）</view>
+        <input class="input" type="number" value="{{minutesText}}" placeholder="例如 10" maxlength="4" bindinput="onMinutes" />
+      </view>
+    </tj-card>
+
+    <tj-card wx:if="{{activity === 'performed'}}" class="section-gap" title="2. 主观用力程度（RPE 6–20）" subtitle="Borg 量表：拖动滑块选择最接近的感受">
+      <view class="fb__rpe row between">
+        <text class="fb__rpe-value {{rpe === null ? 'unknown' : ''}}">{{rpe === null ? '—' : rpe}}</text>
+        <text class="text-2">{{rpeText}}</text>
+      </view>
+      <slider min="6" max="20" step="1" value="{{rpeSlider}}" block-size="28" activeColor="#1f6fff" backgroundColor="#e3e8f0" bindchanging="onRpeChanging" bindchange="onRpeChange" />
+      <view class="row between muted fb__anchors"><text>6 毫不费力</text><text>13 有点吃力</text><text>20 竭尽全力</text></view>
+      <view class="segments section-gap">
+        <view class="segment missing {{rpe === null ? 'active' : ''}}" hover-class="pressed" bindtap="onRpeMissing">未评估（缺失）</view>
+      </view>
+
+      <view class="field-label section-gap">难度感受</view>
+      <view class="segments">
+        <view class="segment {{difficulty === 'too_easy' ? 'active' : ''}}" hover-class="pressed" data-field="difficulty" data-value="too_easy" bindtap="pick">偏轻松</view>
+        <view class="segment {{difficulty === 'suitable' ? 'active' : ''}}" hover-class="pressed" data-field="difficulty" data-value="suitable" bindtap="pick">合适</view>
+        <view class="segment {{difficulty === 'too_hard' ? 'active' : ''}}" hover-class="pressed" data-field="difficulty" data-value="too_hard" bindtap="pick">偏吃力</view>
+        <view class="segment missing {{difficulty === 'missing' || difficulty === '' ? 'active' : ''}}" hover-class="pressed" data-field="difficulty" data-value="missing" bindtap="pick">缺失</view>
+      </view>
+    </tj-card>
+
+    <tj-card class="section-gap" title="{{activity === 'performed' ? '3' : '2'}}. 是否有不适">
+      <view class="segments">
+        <view class="segment {{discomfort === 'none' ? 'active' : ''}}" hover-class="pressed" data-field="discomfort" data-value="none" bindtap="pick">没有不适</view>
+        <view class="segment {{discomfort === 'reported' ? 'active' : ''}}" hover-class="pressed" data-field="discomfort" data-value="reported" bindtap="pick">有不适</view>
+        <view class="segment missing {{discomfort === 'unknown' ? 'active' : ''}}" hover-class="pressed" data-field="discomfort" data-value="unknown" bindtap="pick">缺失</view>
+      </view>
+      <view wx:if="{{discomfort === 'reported'}}" class="field">
+        <view class="field-label">请描述不适（部位、程度、何时出现）</view>
+        <textarea class="textarea" value="{{note}}" maxlength="500" placeholder="例如：训练第 5 分钟左膝轻微酸痛" bindinput="onNote" />
+        <view class="safety-tip section-gap">如不适明显或持续，请立即联系医护人员；本小程序不能提供医疗建议。</view>
+      </view>
+    </tj-card>
+
+    <view wx:if="{{submitError}}" class="error-text fb__error" role="alert">{{submitError}}</view>
+    <button class="btn btn-primary btn-block btn-l section-gap" hover-class="pressed" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+      {{submitting ? '正在提交…' : retryable ? '重试提交' : '提交反馈'}}
+    </button>
+  </block>
+</view>
