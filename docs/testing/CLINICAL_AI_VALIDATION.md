@@ -1,6 +1,6 @@
 # 临床 AI 工程验收（DEMO-V2-68～71）
 
-日期：2026-11-26。依据：[工作台契约](../product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](../decisions/0029-clinical-ai-workbench.md)、CKLL-20260904 开发授权。全部数据为合成；不代表人体识别精度或疗效验证。当前为开发检查点，最终联测尚在执行。
+日期：2026-11-26。依据：[工作台契约](../product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](../decisions/0029-clinical-ai-workbench.md)、CKLL-20260904 开发授权。全部数据为合成；不代表人体识别精度或疗效验证。最终联测已于2026-12-08执行并通过，见下方“最终复验”。
 
 | 验收 | 可执行目标与证据 |
 |---|---|
@@ -17,6 +17,11 @@
 - 真实 Chrome 全流程26项通过，日志 `exports/clinical-browser-final-2.log`，证据 `exports/pose-browser-8b2400d885/`；最新增加独立方案评测后联测进行中。
 - 初轮全套25通过/1失败：新用例先创建同意历史，旧患者用例再次记录缺少更正原因而返回422；旧用例补明确合成更正原因，保留生产端追加历史规则，随后26项通过。非应用故障。
 - 桌面1366、手机390工作台及患者推送截图已生成；桌面初版长快照已改为限高滚动。最终视觉复核待本轮联测完成。
+
+## 最终复验（2026-12-08，`bc6bbd8` 及 DEMO-V2-84 修复）
+
+- 基线 `bc6bbd8`：后端 Ruff 通过、pytest 140 passed / 9 skipped；一次性 PostgreSQL 0001→0025 升/check/降/升及 10 passed；前端 lint/typecheck/150 测试、生产构建通过；完整真实 Chrome **26 passed (2.7m)**，含 `clinical.real.ts`。
+- 加上 DEMO-V2-84 修复后：后端 145 passed / 9 skipped，前端 152 测试 / 39 文件。1366/390 工作台截图已查看，无横向溢出。详情见[缺口审计](GAP_AUDIT_2026-12-08.md)。
 
 ## 复验命令
 
