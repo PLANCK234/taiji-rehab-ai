@@ -140,6 +140,8 @@ def list_demo_actions(
     db: Session = Depends(get_db),
 ) -> list[DemoAction]:
     if auth.user.role not in READ_ROLES:
+        audit(db, "list", "demo_action", "denied", auth.user.id)
+        db.commit()
         raise HTTPException(status_code=403, detail="access denied")
     return list(
         db.scalars(
