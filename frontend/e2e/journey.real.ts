@@ -107,6 +107,14 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   await page.unroute(model);
   await page.getByRole("button", { name: "重试入镜检测", exact: true }).click();
   await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
+  const preview = page.getByLabel("本机摄像头预览");
+  await expect(preview).toHaveCSS("transform", "none");
+  await expect(page.getByText("画面左侧", { exact: true })).toBeVisible();
+  await expect(page.getByText("画面右侧", { exact: true })).toBeVisible();
+  await page.getByLabel("镜像预览", { exact: true }).check();
+  await expect(preview).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
+  await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
+  expect(await track.evaluate((t) => t.readyState)).toBe("live");
   expect(spoken).toEqual([]);
   await page.getByRole("button", { name: "开启语音提示", exact: true }).click();
   await expect.poll(() => spoken.length).toBe(1);

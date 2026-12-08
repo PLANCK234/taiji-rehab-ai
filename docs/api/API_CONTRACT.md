@@ -212,3 +212,7 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 ## DEMO-V2-73 准备语音
 
 无API/字段变化。SpeechSynthesis仅播报固定准备状态，使用localService为true的中文声音；不读取或提交反馈、账号、训练摘要，不使用云端语音或麦克风，平台不支持时保持文字。
+
+## DEMO-V2-73 具体取景引导
+
+无API/数据库字段变化。镜像状态及具体取景分类仅存当前准备组件内存；不提交逐帧位置、语音或方向计数，也不加入训练摘要。镜像只影响显示与本机提示坐标映射。

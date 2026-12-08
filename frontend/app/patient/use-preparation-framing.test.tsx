@@ -11,7 +11,9 @@ function rig() {
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
   const v = { readyState: 2, currentTime: 0 } as HTMLVideoElement;
   const ref = { current: v };
-  const close = vi.fn(); const detectForVideo = vi.fn().mockReturnValue({ landmarks: [Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.9 }))] });
+  const points = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 0.9 }));
+  points[0].y = 0.15; points[31].y = points[32].y = 0.85; points[15].x = 0.3; points[16].x = 0.7;
+  const close = vi.fn(); const detectForVideo = vi.fn().mockReturnValue({ landmarks: [points] });
   vi.mocked(createLandmarker).mockResolvedValue({ close, detectForVideo });
   return { ref, close, detectForVideo, tick: (now: number) => act(() => { v.currentTime++; callback?.(now); }), stalled: (now: number) => act(() => { callback?.(now); }) };
 }
@@ -38,4 +40,19 @@ it("preserves preview on model failure, supports retry and releases failed infer
   act(() => view.result.current.retry());await waitFor(() => expect(view.result.current.detection.phase).toBe("running"));
   r.detectForVideo.mockImplementationOnce(() => { throw new Error("inference failed"); });r.tick(100);
   expect(view.result.current.detection.phase).toBe("error");expect(r.close).toHaveBeenCalledOnce();
+});
+
+it("revokes old direction on mirror change and restabilizes using the same preview orientation", async () => {
+  const r = rig();
+  const p = Array.from({ length: 33 }, () => ({ x: 0.3, y: 0.5, z: 0, visibility: 0.9 }));
+  p[0].y = 0.15; p[31].y = p[32].y = 0.85; p[15].x = 0.1; p[16].x = 0.5;
+  r.detectForVideo.mockReturnValue({ landmarks: [p] });
+  const view = renderHook(({ mirrored }) => usePreparationFraming(r.ref, true, mirrored), { initialProps: { mirrored: false } });
+  await waitFor(() => expect(view.result.current.detection.phase).toBe("running"));
+  r.tick(100); r.tick(1100); expect(view.result.current.detection.framing).toBe("screen-right");
+  view.rerender({ mirrored: true }); expect(view.result.current.detection.framing).toBe("unknown");
+  await waitFor(() => expect(createLandmarker).toHaveBeenCalledTimes(2));
+  expect(r.close).toHaveBeenCalledOnce();
+  r.tick(1200); r.tick(2200); expect(view.result.current.detection.framing).toBe("screen-left");
+  view.unmount(); expect(r.close).toHaveBeenCalledTimes(2);
 });

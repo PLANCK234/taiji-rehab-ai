@@ -328,3 +328,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 ## DEMO-V2-73 第二阶段 / AT-PAT-12
 
 `local-speech.ts`筛选/限频/队列取消，`preparation-speech.tsx`默认关闭、声音列表/降级和生命周期；接入准备状态的同一文字。单测及`journey.real.ts`覆盖启用/重播/取消和仅本机声音；浏览器使用模拟语音接口、不声称真实听感。详见[验证](testing/PREPARATION-SPEECH.md)。
+
+## DEMO-V2-73 第三阶段 / AT-PAT-13
+
+`preparation-framing.ts`按可信图像范围及显示镜像推导单一提示；`use-preparation-framing.ts`镜像变更立即撤回旧方向并重建稳定检测；`camera-preview.tsx`显示固定方向标记和镜像开关。合成关键点覆盖左右/镜像/占比/上下/遮挡/异常及抖动，隔离浏览器覆盖真实模型空画面、镜像CSS与保留流、语音和零训练写入；见[验证](testing/PREPARATION-GUIDANCE.md)。用户已确认第二阶段真实语音正常，未声称本轮真人方向或手机完成。

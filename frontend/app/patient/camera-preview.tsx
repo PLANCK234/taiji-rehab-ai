@@ -1,6 +1,6 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { useLocalCamera } from "./use-local-camera";
 import { usePreparationFraming } from "./use-preparation-framing";
 import { framingMessages } from "./preparation-framing";
@@ -9,6 +9,7 @@ import styles from "./camera-preview.module.css";
 
 export default function CameraPreview({ framingEnabled = false }: { framingEnabled?: boolean }) {
   const { videoRef, state, message, start, stop } = useLocalCamera();
+  const [mirrored, setMirrored] = useState(false);
   const opening = state === "requesting";
   const ready = state === "ready";
   const needsRetry = state === "error" || state === "interrupted";
@@ -17,7 +18,8 @@ export default function CameraPreview({ framingEnabled = false }: { framingEnabl
     <h3>摄像头预览</h3>
     <p className="note">仅在本机查看画面，不录制、不上传，也不使用麦克风。点击打开后，请在浏览器提示中自行选择是否允许。</p>
     <div className={styles.frame}>
-      <video ref={videoRef} muted playsInline aria-label="本机摄像头预览" className={ready ? styles.visible : styles.waiting} />
+      <video ref={videoRef} muted playsInline aria-label="本机摄像头预览" className={ready ? styles.visible : styles.waiting} style={{ transform: mirrored ? "scaleX(-1)" : "none" }} />
+      {framingEnabled && ready ? <div className={styles.sides} aria-hidden="true"><span>画面左侧</span><span>画面右侧</span></div> : null}
       {!ready ? <div className={styles.placeholder} aria-hidden="true">
         <span>{opening ? "等待摄像头权限或画面…" : "画面将在这里显示"}</span>
       </div> : null}
@@ -30,15 +32,17 @@ export default function CameraPreview({ framingEnabled = false }: { framingEnabl
     </div>
     <p className="note">切换步骤、离开页面或切到其他浏览器标签页时会停止预览，返回后需手动重新打开。</p>
     {framingEnabled ? <>
+      <label className={styles.mirror}><input type="checkbox" checked={mirrored} onChange={(e) => setMirrored(e.target.checked)} />镜像预览</label>
+      <p className="note">左右按预览画面的标记判断。调整时观察自己在画面中的位置；切换镜像后会重新检测。距离提示仅根据画面占比估计。</p>
       <h4>入镜检测</h4>
-      {ready ? <PreparationDetection videoRef={videoRef} /> : <p role="status">打开摄像头后进行本机入镜检测。</p>}
+      {ready ? <PreparationDetection videoRef={videoRef} mirrored={mirrored} /> : <p role="status">打开摄像头后进行本机入镜检测。</p>}
       <p className="note">仅检查可见关键点，不能保证完整身体范围、动作正确或训练安全。检测结果不计入训练摘要；继续训练需手动操作。</p>
     </> : <p className="note">入镜检测未启用；当前仅供本机预览，不判断取景或动作是否正确。</p>}
   </div>;
 }
 
-function PreparationDetection({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
-  const { detection, retry } = usePreparationFraming(videoRef, true);
+function PreparationDetection({ videoRef, mirrored }: { videoRef: RefObject<HTMLVideoElement | null>; mirrored: boolean }) {
+  const { detection, retry } = usePreparationFraming(videoRef, true, mirrored);
   const text = detection.phase === "loading" || detection.phase === "idle" ? "正在加载本地检测模型…"
     : detection.phase === "error" ? "入镜检测暂不可用，摄像头预览仍可使用。请重试检测或手动继续。"
       : framingMessages[detection.framing];
