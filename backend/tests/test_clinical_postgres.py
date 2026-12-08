@@ -97,5 +97,5 @@ def test_clinical_policy_postgres_race_history_and_refused_rollback():
     assert "clinical AI evidence exists; downgrade refused" in rollback.stderr
     with engine.connect() as connection:
         assert connection.scalar(text("select version_num from alembic_version")) == (
-            "0025_clinical_ai"
+            "0026_api_bearer_tokens"
         )

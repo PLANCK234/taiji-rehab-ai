@@ -43,3 +43,4 @@ These are engineering **proposals**, pending team acceptance; not signed hospita
 - [ADR-0024 本地 Demo 自动备份](0024-local-demo-backup.md)
 
 - [ADR-0029](0029-clinical-ai-workbench.md)：版本化专家参数、自动决策/患者推送、冻结回归和独立评测。
+- [ADR-0032](0032-miniprogram-bearer-tokens.md)：小程序 Bearer access/refresh 令牌（仅存哈希、轮换与重放检测）；仅 Bearer 免 CSRF；`/me/overview` 手机聚合接口。

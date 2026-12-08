@@ -68,6 +68,7 @@ def main() -> int:
             "tests/test_pose_upgrade.py",
             "tests/test_sppb_postgres.py",
             "tests/test_clinical_postgres.py",
+            "tests/test_bearer_postgres.py",
             env=env,
         )
         return 0
