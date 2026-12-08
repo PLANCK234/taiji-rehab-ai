@@ -5,6 +5,7 @@ import PoseCamera from "../participants/[id]/pose-lab/pose-camera";
 import type { PatientPoseCounts, PatientReport } from "../../lib/patient-reports";
 import PatientReportForm from "./report-form";
 import PatientJourney from "./journey";
+import TrainingAnalysis, { trainingAnalysis } from "./training-analysis";
 import type { LocalTeachingVideo } from "./local-teaching";
 
 export default function PatientTaskFeedback({ initialReports, publicationVersion, cameraEnabled, learning, localVideos = [] }: {
@@ -14,17 +15,25 @@ export default function PatientTaskFeedback({ initialReports, publicationVersion
   publicationVersion?: number;
   cameraEnabled: boolean;
 }) {
-  const [summary, setSummary] = useState<{ version: number | undefined; counts: PatientPoseCounts } | null>(null);
-  const poseSummary = summary?.version === publicationVersion ? summary?.counts ?? null : null;
+  const [summary, setSummary] = useState<{ version: number | undefined; counts: PatientPoseCounts; saved: boolean } | null>(null);
+  const result = summary?.version === publicationVersion ? summary : null;
+  const poseSummary = result && !result.saved && result.counts.sample_count > 0 && trainingAnalysis(result.counts).valid
+    ? result.counts : null;
   return <PatientJourney framingEnabled={cameraEnabled} cameraScope={publicationVersion} learning={learning} localVideos={localVideos}
-    training={cameraEnabled && publicationVersion !== undefined ? (active, showFeedback, prepared) => active ? <>
+    training={cameraEnabled && publicationVersion !== undefined ? (active, showFeedback, prepared, showPreparation) => active ? <>
       <p className="note">以下摄像头功能仅用于合成流程演示，不提供训练指导。</p>
-      <PoseCamera key={publicationVersion} allowSummaryExport={false} taskVersion={publicationVersion}
+      <PoseCamera key={publicationVersion} allowSummaryExport={false} showSummaryDetails={false} taskVersion={publicationVersion}
         preparedStream={prepared?.stream ?? undefined} onPreparedStop={prepared?.stop} mirrored={prepared?.mirrored}
-        onNextStep={showFeedback} onTaskSummary={(counts) => setSummary(counts ? { version: publicationVersion, counts } : null)} />
+        onNextStep={result ? undefined : showFeedback} onTaskSummary={(counts) => setSummary(counts ? { version: publicationVersion, counts, saved: false } : null)} />
+      {result ? <TrainingAnalysis counts={result.counts} saved={result.saved} headingId="training-analysis-heading"
+        onPrepare={showPreparation} onFeedback={showFeedback} focusOnMount /> : null}
     </> : null : undefined}
-    feedback={<PatientReportForm initialReports={initialReports} publicationVersion={publicationVersion}
+    feedback={(showPreparation) => <>
+      <div>{result ? <TrainingAnalysis counts={result.counts} saved={result.saved} headingId="feedback-analysis-heading"
+        onPrepare={showPreparation} /> : null}</div>
+      <PatientReportForm initialReports={initialReports} publicationVersion={publicationVersion}
       poseSummary={poseSummary} onPoseSummarySaved={(saved) => {
-        setSummary((current) => current?.counts === saved ? null : current);
-      }} />} />;
+        setSummary((current) => current?.counts === saved ? { ...current, saved: true } : current);
+      }} />
+    </>} />;
 }

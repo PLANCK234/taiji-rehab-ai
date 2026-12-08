@@ -117,3 +117,5 @@ Feature follows documented contract, permissions/validation, migration and rollb
 `REAL-01B0` checks initial synthetic display profile creation, append-only correction snapshots, explicit legacy unknown actor/time, current projection, idempotent replay, stale/unchanged/invalid correction and cross-study/object/role denial in `test_synthetic_intake.py`. `frontend/e2e/profile.real.ts` creates and corrects a profile, reloads the object page and checks both historical values against disposable PostgreSQL. This does not test real identity, verified consent or clinical decisions.
 
 DEMO-V2-74使用`camera-handoff.test.tsx`验证共享所有权、一次设备申请、镜像、开始与计数边界、准备／训练版本变化、草稿保留及迟到资源释放；`patient.real.ts`在实际发布任务后对比两步轨道ID、设备申请次数和CSS镜像，再沿用原开始／暂停／结束／反馈和权限失败回归。隔离数据库、合成canvas和真实模型，不采集用户画面；实体手机另验。见[接续验证](PATIENT-CAMERA-HANDOFF.md)。
+
+DEMO-V2-75新增training-analysis.test.tsx覆盖计数逻辑和未知值；task-feedback.test.tsx覆盖结果插入／导航／草稿／重开／版本隔离，camera-handoff.test.tsx覆盖未推理即结束的零采样；真实patient.real.ts沿用发布→接续→开始→结束→反馈，核对结果及重新取景无自动开镜头、失败不冒充保存成功／幂等重试后保留结果，截图核对390px和桌面。不把工程计数当动作正确率。

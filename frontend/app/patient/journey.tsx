@@ -20,8 +20,8 @@ export default function PatientJourney({ learning, feedback, training, framingEn
   learning: ReactNode;
   framingEnabled?: boolean;
   cameraScope?: number;
-  feedback: ReactNode;
-  training?: (active: boolean, showFeedback: () => void, prepared?: PreparedCamera) => ReactNode;
+  feedback: ReactNode | ((showPreparation: () => void) => ReactNode);
+  training?: (active: boolean, showFeedback: () => void, prepared?: PreparedCamera, showPreparation?: () => void) => ReactNode;
   localVideos?: LocalTeachingVideo[];
 }) {
   const [current, setCurrent] = useState(0);
@@ -95,7 +95,7 @@ export default function PatientJourney({ learning, feedback, training, framingEn
           mirrored={mirrored} onMirrorChange={setMirrored} /> : null}
       </section> : index === 2 && training ? training(current === 2, () => setCurrent(3), keepCamera ? {
         stream: camera.state === "ready" ? camera.stream : null, stop: camera.stop, mirrored,
-      } : undefined) : index === 2 ? <section>
+      } : undefined, () => setCurrent(1)) : index === 2 ? <section>
         <h3>训练尚未开始</h3>
         <p>训练任务和操作功能待接入，当前不能开始训练。姿态识别算法尚未接入。</p>
         <div className={styles.placeholder}>
@@ -106,7 +106,7 @@ export default function PatientJourney({ learning, feedback, training, framingEn
         <p className="note">如需填写已经发生的合成演示记录，可直接前往反馈。</p>
       </section> : <>
         <p className="note">可记录独立事实；如有当前演示任务，可主动选择关联其版本。切换步骤会保留未提交内容；刷新或离开页面不会保留未提交内容。</p>
-        {feedback}
+        {typeof feedback === "function" ? feedback(() => setCurrent(1)) : feedback}
       </>}
     </div>)}
     <div className={styles.navigation}>

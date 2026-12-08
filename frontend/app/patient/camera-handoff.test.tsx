@@ -169,3 +169,15 @@ it("stops on returning to preparation and tolerates a later pagehide", async () 
   expect(getUserMedia).toHaveBeenCalledOnce();
   fireEvent(window, new Event("pagehide")); expect(m.track.stop).toHaveBeenCalledOnce();
 });
+
+it("shows an honest zero-sample result when explicitly finishing before the first inference", async () => {
+  const m = media(); getUserMedia.mockResolvedValue(m.stream); render(portal()); await prepare(); await enterTraining();
+  fireEvent.click(screen.getByLabelText("我确认摄像头画面已获授权用于本地技术验证"));
+  fireEvent.click(screen.getByRole("button", { name: "开始演示任务" }));
+  await waitFor(() => expect(models).toHaveLength(2));
+  fireEvent.click(screen.getByRole("button", { name: "结束演示任务并填写记录" }));
+  expect(screen.getByText("本次没有可分析的采样")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(/将本次反馈关联/));
+  expect(screen.queryByLabelText(/一并提交本次姿态/)).toBeNull();
+  expect(m.track.stop).toHaveBeenCalledOnce();
+});

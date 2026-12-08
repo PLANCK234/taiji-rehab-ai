@@ -17,6 +17,7 @@ const framingMessages = {
 export default function PoseCamera({
   allowSummaryExport = true, nextStepHeadingId, taskVersion, onTaskSummary, onNextStep,
   preparedStream, onPreparedStop, mirrored = false,
+  showSummaryDetails = true,
 }: {
   allowSummaryExport?: boolean;
   nextStepHeadingId?: string;
@@ -26,6 +27,7 @@ export default function PoseCamera({
   preparedStream?: MediaStream;
   onPreparedStop?: () => void;
   mirrored?: boolean;
+  showSummaryDetails?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -106,7 +108,7 @@ export default function PoseCamera({
         setPhase("idle");
         setMessage(status);
         if (model) setSummary(resultSummary);
-        if (finishTask && resultSummary.sample_count > 0) {
+        if (finishTask) {
           const { sample_count, detected_count, framing_check_pass_count } = resultSummary;
           onTaskSummary?.({ sample_count, detected_count, framing_check_pass_count });
         }
@@ -250,7 +252,7 @@ export default function PoseCamera({
       )}>{taskRunning ? "结束演示任务" : "停止摄像头"}</button>
     </div>
     <p role="status">{message}</p>
-    {summary && <div>
+    {summary && showSummaryDetails && <div>
       <h3>本次实时分析摘要</h3>
       {summary.sample_count > 0
         ? <p>识别到人体 {summary.detected_count} / {summary.sample_count} 次采样。取景检查通过 {summary.framing_check_pass_count} 次。</p>

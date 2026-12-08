@@ -338,3 +338,7 @@ AT-PAT-13可读性：`camera-preview.module.css` / `camera-preview.tsx`使用画
 ## DEMO-V2-74 / AT-PAT-14
 
 `use-local-camera.ts`公开当前可用流；`journey.tsx`限制共享步骤与取消等待，`camera-preview.tsx`支持共享所有者；`pose-camera.tsx`接续预览而不自动开始，独立计数与幂等释放。`camera-handoff.test.tsx`11项边界测试、既有`patient.real.ts`校验同一轨道／一次申请／镜像／显式开始并回归反馈，见[验证](testing/PATIENT-CAMERA-HANDOFF.md)与[ADR-0029](decisions/0029-patient-camera-handoff.md)。
+
+## DEMO-V2-75 / AT-PAT-15
+
+training-analysis.tsx与样式展示计数和取景提示，TaskFeedback分离结果／待提交状态并保留表单；PoseCamera明确结束回传零采样仅用于本机说明。18项新增单测及既有patient.real.ts覆盖结束／重新取景／390px布局／失败重试／保存状态；见[验证](testing/PATIENT-TRAINING-ANALYSIS.md)与[ADR-0030](decisions/0030-patient-post-training-analysis.md)。不产生动作评分或临床建议。

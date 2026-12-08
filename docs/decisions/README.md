@@ -43,3 +43,5 @@ These are engineering **proposals**, pending team acceptance; not signed hospita
 - [ADR-0024 本地 Demo 自动备份](0024-local-demo-backup.md)
 
 - [ADR-0029](0029-patient-camera-handoff.md)：患者准备流所有权提升，训练借用同一摄像头，手动开始并隔离计数，离开释放。
+
+- [ADR-0030](0030-patient-post-training-analysis.md)：训练后取景结果、零／非法计数与显式反馈保存分离，不把工程覆盖率当作动作分数。

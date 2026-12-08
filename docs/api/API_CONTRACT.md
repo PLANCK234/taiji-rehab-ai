@@ -220,3 +220,7 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 ## DEMO-V2-74 准备至训练设备流接续
 
 无后端接口／schema变化。MediaStream与镜像只在患者当前组件内存接续，不提交设备ID、图像或准备计数。现有pose_summary仍仅来自手动开始后、显式结束的训练，并通过原反馈的主动关联及保存提交；步骤切换不写训练完成。
+
+## DEMO-V2-75 训练后取景结果
+
+无API或schema变化。明确结束的本机回调允许零采样用于说明数据不足；患者容器只向既有pose_summary传递整数合法且sample_count>0的计数，服务端约束保持。结果面板不自动提交／重算记录，不产生训练完成；只有既有保存响应成功才更新本页已保存状态。保存失败及重试沿用原CSRF／幂等契约。
