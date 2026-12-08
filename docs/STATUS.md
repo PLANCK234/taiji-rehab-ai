@@ -25,7 +25,7 @@ DEMO-V2-72 DONE：个人分支实现教学跳过及当前片段结束进入准�
 2026-12-08 DEMO-V2-84 缺口审计（[报告](testing/GAP_AUDIT_2026-12-08.md)）：68～71最终全量联测已实际执行——后端145 passed/9 skipped、一次性PG 0001→0025及10 passed、ml 14、前端152 tests/39 files、生产构建、完整Chrome 26 passed，故68～71标DONE（工程/合成）。修复：临床写入被拒后同键重试500→409、clinical-performance N+1、引用摘要缺失样本数显示为0、HANDOFF缺字段导致docs CI失败。本分支落后origin/main 27个提交（PR #12），待DEMO-V2-85合并。
 
 68～71（DONE，工程/合成）：专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)，[验证记录](testing/CLINICAL_AI_VALIDATION.md)。没有人体精度或疗效数字。
-2026-12-08 DEMO-V2-84 DONE（工程）：教练9段姿态第三轮，冻结基线（Python与产品同源浏览器两运行时，复跑逐字节一致）、左右连续性守卫、保峰滤波、缺口留出、候选指标/事件与一对一匹配器；实验室候选处理默认关闭。真实视频准确性未验证，85人工标注BLOCKED。见[第三轮](testing/POSE_COACH_ROUND3.md)。
+2026-12-08 DEMO-V2-88 DONE（工程）：教练9段姿态第三轮，冻结基线（Python与产品同源浏览器两运行时，复跑逐字节一致）、左右连续性守卫、保峰滤波、缺口留出、候选指标/事件与一对一匹配器；实验室候选处理默认关闭。真实视频准确性未验证，85人工标注BLOCKED。见[第三轮](testing/POSE_COACH_ROUND3.md)。
 
 本轮68～71 IN_PROGRESS：已实现专家参数/版本、动作质量线性评分、AI配置内方案与患者推送/人工覆盖、冻结客观复评回归及影子/排序、独立等级/计时/方案评测与发布摘要。伦理和开发授权见[证据](evidence/CKLL-20260904.md)，具体操作见[工作台](product/CLINICAL_AI_WORKBENCH.md)。最终联测进行中，[验证记录](testing/CLINICAL_AI_VALIDATION.md)随检查结果更新，当前不标DONE。
 
