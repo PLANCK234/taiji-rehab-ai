@@ -13,8 +13,9 @@ const steps = [
   { name: "反馈", detail: "记录与回顾", title: "反馈 · 训练与不适记录" },
 ];
 
-export default function PatientJourney({ learning, feedback, training, localVideos = [] }: {
+export default function PatientJourney({ learning, feedback, training, framingEnabled = false, localVideos = [] }: {
   learning: ReactNode;
+  framingEnabled?: boolean;
   feedback: ReactNode;
   training?: (active: boolean, showFeedback: () => void) => ReactNode;
   localVideos?: LocalTeachingVideo[];
@@ -68,7 +69,7 @@ export default function PatientJourney({ learning, feedback, training, localVide
           <li>取景时让全身进入画面，避免遮挡。</li>
           <li>可以穿鞋，无需为了演示脱鞋。</li>
         </ul>
-        {current === 1 ? <CameraPreview /> : null}
+        {current === 1 ? <CameraPreview framingEnabled={framingEnabled} /> : null}
       </section> : index === 2 && training ? training(current === 2, () => setCurrent(3)) : index === 2 ? <section>
         <h3>训练尚未开始</h3>
         <p>训练任务和操作功能待接入，当前不能开始训练。姿态识别算法尚未接入。</p>

@@ -44,3 +44,58 @@ test("patient four-step shell keeps drafts and never starts training on desktop 
   await expect(page.getByLabel("实际训练情况")).toHaveValue("unknown");
   expect(writes).toEqual([]);
 });
+
+test("preparation detects synthetic empty frames, retries the real model and never writes training", async ({ page }) => {
+  const blocked: string[] = [];
+  const externalRequests: string[] = [];
+  const externalResponses: string[] = [];
+  await page.exposeFunction("reportBlockedConnection", (uri: string) => blocked.push(uri));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      if (event.effectiveDirective === "connect-src") {
+        void (window as unknown as { reportBlockedConnection: (uri: string) => Promise<void> }).reportBlockedConnection(event.blockedURI);
+      }
+    });
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: async () => {
+      const canvas = document.createElement("canvas");canvas.width = 320;canvas.height = 240;
+      const context = canvas.getContext("2d")!;
+      const draw = () => { context.fillStyle = "black"; context.fillRect(0, 0, 320, 240); };
+      draw();const stream = canvas.captureStream(10);const timer = window.setInterval(draw, 100);
+      const track = stream.getVideoTracks()[0];const stop = track.stop.bind(track);
+      track.stop = () => { clearInterval(timer);stop(); };return stream;
+    } });
+  });
+  const loginDocument = await page.goto("/login");
+  expect(loginDocument?.headers()["content-security-policy"]).toContain("connect-src 'self'");
+  await page.getByRole("button", { name: "患者演示账号", exact: true }).click();
+  await page.getByLabel("密码", { exact: true }).fill(process.env.E2E_PASSWORD!);
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await page.getByRole("button", { name: "2. 准备", exact: true }).click();
+  const writes: string[] = [];
+  const origin = new URL(page.url()).origin;
+  page.on("request", (r) => {
+    if (!r.url().startsWith("http")) return;
+    if (new URL(r.url()).origin !== origin) externalRequests.push(r.url());
+    else if (["POST", "PUT", "PATCH", "DELETE"].includes(r.method())) writes.push(r.url());
+  });
+  page.on("response", (r) => { if (r.url().startsWith("http") && new URL(r.url()).origin !== origin) externalResponses.push(r.url()); });
+  const model = "**/pose-assets/pose_landmarker_full.task";
+  await page.route(model, (route) => route.abort());
+  await page.getByRole("button", { name: "打开摄像头", exact: true }).click();
+  await expect(page.getByRole("button", { name: "重试入镜检测", exact: true })).toBeVisible({ timeout: 25_000 });
+  const track = await page.getByLabel("本机摄像头预览").evaluateHandle((v: HTMLVideoElement) => (v.srcObject as MediaStream).getVideoTracks()[0]);
+  expect(await track.evaluate((t) => t.readyState)).toBe("live");
+  await page.unroute(model);
+  await page.getByRole("button", { name: "重试入镜检测", exact: true }).click();
+  await expect(page.getByText("暂未识别到人体，请检查摄像头方向和光线。", { exact: true })).toBeVisible({ timeout: 25_000 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "3. 训练", exact: true }).click();
+  expect(await track.evaluate((t) => t.readyState)).toBe("ended");await track.dispose();
+  await page.getByRole("button", { name: "2. 准备", exact: true }).click();
+  await expect(page.getByText("摄像头尚未打开", { exact: true })).toBeVisible();
+  await expect(page.getByText("打开摄像头后进行本机入镜检测。", { exact: true })).toBeVisible();
+  expect(writes).toEqual([]);
+  expect(externalResponses).toEqual([]);
+  for (const url of externalRequests) expect(blocked.some((uri) => url.startsWith(uri))).toBe(true);
+});

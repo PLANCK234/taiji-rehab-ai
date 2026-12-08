@@ -1,9 +1,12 @@
 "use client";
 
+import type { RefObject } from "react";
 import { useLocalCamera } from "./use-local-camera";
+import { usePreparationFraming } from "./use-preparation-framing";
+import { framingMessages } from "./preparation-framing";
 import styles from "./camera-preview.module.css";
 
-export default function CameraPreview() {
+export default function CameraPreview({ framingEnabled = false }: { framingEnabled?: boolean }) {
   const { videoRef, state, message, start, stop } = useLocalCamera();
   const opening = state === "requesting";
   const ready = state === "ready";
@@ -25,6 +28,20 @@ export default function CameraPreview() {
       <button type="button" className={styles.close} disabled={!opening && !ready} onClick={stop}>{opening ? "取消等待" : "关闭摄像头"}</button>
     </div>
     <p className="note">切换步骤、离开页面或切到其他浏览器标签页时会停止预览，返回后需手动重新打开。</p>
-    <p className="note">姿态识别算法尚未接入；当前不会自动判断全身入镜或动作是否正确。</p>
+    {framingEnabled ? <>
+      <h4>入镜检测</h4>
+      {ready ? <PreparationDetection videoRef={videoRef} /> : <p role="status">打开摄像头后进行本机入镜检测。</p>}
+      <p className="note">仅检查可见关键点，不能保证完整身体范围、动作正确或训练安全。检测结果不计入训练摘要；继续训练需手动操作。</p>
+    </> : <p className="note">入镜检测未启用；当前仅供本机预览，不判断取景或动作是否正确。</p>}
   </div>;
+}
+
+function PreparationDetection({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
+  const { detection, retry } = usePreparationFraming(videoRef, true);
+  return <>
+    <p role="status">{detection.phase === "loading" || detection.phase === "idle" ? "正在加载本地检测模型…"
+      : detection.phase === "error" ? "入镜检测暂不可用，摄像头预览仍可使用。请重试检测或手动继续。"
+        : framingMessages[detection.framing]}</p>
+    {detection.phase === "error" ? <button type="button" onClick={retry}>重试入镜检测</button> : null}
+  </>;
 }

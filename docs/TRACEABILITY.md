@@ -320,3 +320,7 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 ## 2026-12-08 DEMO-V2-72 / AT-PAT-10
 
 `frontend/app/patient/journey.tsx` / `teaching-player.tsx`：跳过与当前片段结束衔接、可关闭、草稿/摄像头边界；组件与播放器测试覆盖失败/后台/其他步骤；`e2e/journey.real.ts`覆盖无视频跳过、320/390视口和草稿；`e2e/teaching.preview.ts`覆盖真实媒体ended、13片读取与权限。完整结果见[验证记录](testing/PATIENT-CONTINUOUS-FLOW.md)。
+
+## DEMO-V2-73 第一阶段 / AT-PAT-11
+
+`preparation-framing.ts`纯分类/稳定控制，`use-preparation-framing.ts`模型生命周期/故障重试/停滞保护，`camera-preview.tsx`文字状态；`task-feedback.tsx`透传原型开关。纯逻辑及hook测试覆盖低置信/越界/未知、稳定与撤回、迟到关闭、故障重试；`e2e/journey.real.ts`使用合成黑画面及真实模型验证故障恢复、未检出、切步停止且无写入。见[证据](testing/PREPARATION-FRAMING.md)。

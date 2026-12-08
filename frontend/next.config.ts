@@ -5,7 +5,7 @@ const apiBase = process.env.API_INTERNAL_URL ?? "http://localhost:8000";
 const nextConfig: NextConfig = {
   output: "standalone",
   async headers() {
-    return ["/participants/:id/pose-lab", "/patient"].map((source) => ({
+    return ["/:path*"].map((source) => ({
       source,
       headers: [{
         key: "Content-Security-Policy",
