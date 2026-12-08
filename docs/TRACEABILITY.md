@@ -352,3 +352,5 @@ patient_mobile_gateway.py／4项安全回归、固定Caddy及仓库外证书；�
 DEMO-V2-78的接口缺口、待确认字段及双端检查表见[接入材料](product/PATIENT-AI-INTEGRATION.md)，不是已实现评分证据。
 
 2026-12-08：AT-PAT-18 / DEMO-V2-79：teaching.preview.ts真实素材／视口／触控尺寸验证，见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
+
+AT-PAT-19 / DEMO-V2-80：use-preparation-framing超时／重试／迟到释放测试与摄像头恢复说明；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。

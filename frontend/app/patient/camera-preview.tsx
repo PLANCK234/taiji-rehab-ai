@@ -40,7 +40,13 @@ function CameraPreviewView({ framingEnabled = false, camera, mirrored: controlle
       </div> : null}
     </div>
     <p role="status" className={styles.status}>{ready ? "摄像头已打开 · 仅本机预览" : opening ? "正在请求摄像头。若未出现弹窗，请查看地址栏的权限提示；也可以取消等待。" : state === "closed" ? "摄像头已关闭。若之前的权限提示仍在，可关闭或拒绝它。" : needsRetry ? "摄像头未连接" : "摄像头尚未打开"}</p>
-    {message ? <p role="alert">{message}</p> : null}
+    {message ? <>
+      <p role="alert">{message}</p>
+      <details><summary>如何恢复摄像头</summary>
+        <p>若权限被拒绝，请检查当前网站和设备的摄像头权限；若被占用，请先关闭其他使用摄像头的应用。调整后返回本页，点击“重试打开摄像头”。</p>
+        <p>不需要刷新页面；刷新会丢失尚未保存的反馈。重新打开只恢复预览，不会开始训练。</p>
+      </details>
+    </> : null}
     <div className="button-row">
       <button type="button" disabled={opening || ready} onClick={start}>{needsRetry ? "重试打开摄像头" : opening ? "正在打开…" : "打开摄像头"}</button>
       <button type="button" className={styles.close} disabled={!opening && !ready} onClick={stop}>{opening ? "取消等待" : "关闭摄像头"}</button>
@@ -63,7 +69,7 @@ function CameraPreviewView({ framingEnabled = false, camera, mirrored: controlle
 function PreparationDetection({ videoRef, mirrored }: { videoRef: RefObject<HTMLVideoElement | null>; mirrored: boolean }) {
   const { detection, retry } = usePreparationFraming(videoRef, true, mirrored);
   const text = detection.phase === "loading" || detection.phase === "idle" ? "正在加载本地检测模型…"
-    : detection.phase === "error" ? "入镜检测暂不可用，摄像头预览仍可使用。请重试检测或手动继续。"
+    : detection.phase === "error" ? "入镜检测暂不可用，可能加载超时或运行失败；摄像头预览仍可使用。请检查网络后重试检测，或手动继续。"
       : framingMessages[detection.framing];
   return <>
     <p role="status">{text}</p>

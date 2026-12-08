@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createLandmarker, type PoseLandmarkerLike } from "../participants/[id]/pose-lab/pose-rendering";
 import { usePreparationFraming } from "./use-preparation-framing";
 vi.mock("../participants/[id]/pose-lab/pose-rendering", () => ({ createLandmarker: vi.fn() }));
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(createLandmarker).mockReset(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.mocked(createLandmarker).mockReset(); });
 function rig() {
   let clock = 0;
   vi.spyOn(performance, "now").mockImplementation(() => clock);
@@ -70,4 +70,26 @@ it("leaves a cooldown after slow inference instead of monopolizing every animati
   r.tick(601); r.tick(650); r.tick(699); expect(r.detectForVideo).toHaveBeenCalledTimes(1);
   r.tick(700); expect(r.detectForVideo).toHaveBeenCalledTimes(2);
   view.unmount();
+});
+
+it("times out a hung model, retries explicitly and closes the late old model", async () => {
+  const r = rig();
+  vi.useFakeTimers();
+  let resolve!: (model: PoseLandmarkerLike) => void;
+  vi.mocked(createLandmarker).mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+  const view = renderHook(() => usePreparationFraming(r.ref, true));
+  await act(async () => { await Promise.resolve(); });
+  expect(view.result.current.detection.phase).toBe("loading");
+  await act(async () => { vi.advanceTimersByTime(30_000); });
+  expect(view.result.current.detection.phase).toBe("error");
+  const currentClose = vi.fn();
+  vi.mocked(createLandmarker).mockResolvedValueOnce({ close: currentClose, detectForVideo: r.detectForVideo });
+  await act(async () => { view.result.current.retry(); });
+  expect(view.result.current.detection.phase).toBe("running");
+  await act(async () => { resolve({ close: r.close, detectForVideo: vi.fn() }); });
+  expect(r.close).toHaveBeenCalledOnce();
+  expect(currentClose).not.toHaveBeenCalled();
+  expect(view.result.current.detection.phase).toBe("running");
+  view.unmount();
+  expect(currentClose).toHaveBeenCalledOnce();
 });

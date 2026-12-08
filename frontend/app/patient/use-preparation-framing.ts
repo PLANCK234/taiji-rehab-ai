@@ -12,6 +12,7 @@ export function usePreparationFraming(video: RefObject<HTMLVideoElement | null>,
     if (!enabled) return;
     let stopped = false;
     let frame = 0;
+    let loadDeadline: ReturnType<typeof setTimeout> | undefined;
     let model: PoseLandmarkerLike | undefined;
     let lastInference = -Infinity;
     let lastVideoTime = -1;
@@ -19,7 +20,7 @@ export function usePreparationFraming(video: RefObject<HTMLVideoElement | null>,
     const stabilize = stableFraming();
     const publish = (framing: FramingState) => setDetection((old) => old.phase === "running" && old.framing === framing && old.mirrored === mirrored
       ? old : { phase: "running", framing, mirrored });
-    function release() { cancelAnimationFrame(frame); model?.close(); model = undefined; }
+    function release() { clearTimeout(loadDeadline); cancelAnimationFrame(frame); model?.close(); model = undefined; }
     function tick(now: number) {
       if (stopped || !model) return;
       const element = video.current;
@@ -41,12 +42,20 @@ export function usePreparationFraming(video: RefObject<HTMLVideoElement | null>,
     void Promise.resolve().then(async () => {
       if (stopped) return;
       setDetection({ phase: "loading", framing: "unknown", mirrored });
+      // A hung asset/model request must not leave the phone permanently loading.
+      // Invalidate this attempt; an uncancellable late model is closed below.
+      loadDeadline = setTimeout(() => {
+        stopped = true;
+        release();
+        setDetection({ phase: "error", framing: "unknown", mirrored });
+      }, 30_000);
       try {
         const loaded = await createLandmarker({ live: true });
         if (stopped) { loaded.close(); return; }
+        clearTimeout(loadDeadline);
         model = loaded; lastFresh = performance.now();
         publish("unknown"); frame = requestAnimationFrame(tick);
-      } catch { if (!stopped) setDetection({ phase: "error", framing: "unknown", mirrored }); }
+      } catch { clearTimeout(loadDeadline); if (!stopped) setDetection({ phase: "error", framing: "unknown", mirrored }); }
     });
     return () => { stopped = true; release(); };
   }, [enabled, attempt, video, mirrored]);
