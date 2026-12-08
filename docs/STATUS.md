@@ -34,7 +34,7 @@
 - ML：Ruff 通过；pytest **38 passed**。
 - 前端：lint、typecheck 通过；**250 tests / 51 files**。
 - 小程序：结构检查（9 页 / 23 个 JSON）、`tsc --strict`、**23 tests** 通过；已在微信开发者工具模拟器中打开（用户本机），真机未测。
-- 真实浏览器（真实模型 → Next 生产构建 → FastAPI → 临时 PostgreSQL）：E2E_RESULT_PLACEHOLDER
+- 真实浏览器（真实模型 → Next 生产构建 → FastAPI → 临时 PostgreSQL）：全部 `*.real.ts` **27 passed**（3.2 分钟）。首轮运行时 Docker Desktop 中途停止导致 11 项 500 失败，恢复后重跑全部通过。
 - 远端 GitHub CI 以 PR 最新提交为准。
 
 ## 未完成 / 阻断
