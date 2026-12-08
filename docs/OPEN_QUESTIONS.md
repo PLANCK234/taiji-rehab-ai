@@ -27,3 +27,13 @@
 **Decision/configuration record**: date; question and scope; user authorization or signed decision; authority; protocol/rule version; evidence file/hash; affected tests; effective date. Distinguish documented study approval, authorized development, configured parameters and measured outcomes.
 
 `demo-rule-v1`仍是合成映射。临床规则/剂量/AI自动方案已授权另行开发，不从Demo改名产生；研究协议、参数、生效版本和部署范围分别登记。
+
+## 微信小程序上线前需人工决策（DEMO-V2-72，2026-12-08）
+
+| ID | Blocking question | Proposed owner | Impact / fallback |
+|---|---|---|---|
+| Q-MP-01 | 小程序注册主体与服务类目：康复训练/健康内容是否需要医疗或健康类目资质（如医疗机构执业许可等）？由医院还是课题组主体注册？ | PI / 医院信息与宣传部门 | 当前仅 `touristappid` 本地开发；不提交审核、不发布 |
+| Q-MP-02 | 后端正式部署域名：需 ICP 备案的 HTTPS 域名并配置为 request 合法域名；部署位置、证书与运维归属（同 Q-08） | 医院 IT / PI | 开发用 `urlCheck:false` + 本机/局域网地址；生产必须恢复域名校验 |
+| Q-MP-03 | 《小程序用户隐私保护指引》正式文本、数据控制者、留存期限与撤回渠道（同 Q-07） | 隐私负责人 / 伦理 | `pages/privacy` 为演示版文本，仅描述当前合成数据处理 |
+| Q-MP-04 | 是否用 `wx.login`/openid（或手机号快速验证）绑定研究账号？绑定/解绑由谁执行、退出研究如何处理（同 Q-14 账号绑定）？ | PI / 隐私负责人 | 未实现；建议方案：已登录研究账号后调用 `wx.login` 取 code，服务端换 openid 并存哈希绑定，解绑沿用撤销流程。需审批后实施 |
+

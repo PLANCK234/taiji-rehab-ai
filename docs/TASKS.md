@@ -16,6 +16,7 @@
 | DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | IN_PROGRESS | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收 |
 | DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | IN_PROGRESS | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证 |
 | DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | IN_PROGRESS | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收 |
+| DEMO-V2-72 | 微信小程序首版（患者流程）+ 后端 Bearer 令牌与手机聚合接口 | 现有患者四步流程、患者报告与发布接口 | IN_PROGRESS（代码与自动化验证完成；待微信开发者工具/真机验证） | ADR-0032、0026、`bearer.py`/`token_api.py`/`overview_api.py`、`miniprogram/`；AT-MP-01：后端 Ruff、pytest 151 passed/11 skipped（基线 140/9，新增 11 项 SQLite + 2 项 PG）、PG 集成 12 passed；小程序 check/typecheck/23 单测；开发者工具与真机未运行，上线决策见 Q-MP-01…04 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。

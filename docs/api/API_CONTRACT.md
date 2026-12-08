@@ -1,5 +1,18 @@
 # REST API contract (proposed /api/v1)
 
+## 小程序 Bearer 令牌与聚合接口（DEMO-V2-72，ADR-0032）
+
+| 路径 | 行为 |
+|---|---|
+| POST `/api/v1/auth/token` | `{email,password}`；Argon2 校验，与 `/auth/login` 共用限流键（15 分钟 5 次失败后 429）；返回 `{access_token(tja_…), token_type:"bearer", expires_in:3600, refresh_token(tjr_…), refresh_expires_in:1209600, user}`。不设 Cookie，不检查 Origin。审计 `token_issue`。 |
+| POST `/api/v1/auth/token/refresh` | `{refresh_token}`；行锁后轮换，返回新的一对（同一 family）。已轮换的 refresh 再次出现 → 撤销整个 family 并 401（审计 `token_refresh/reuse_detected`）；过期/撤销/未知/账号停用 → 401 + `WWW-Authenticate: Bearer`。 |
+| POST `/api/v1/auth/token/revoke` | `{refresh_token}`；撤销其 family；未知令牌同样 204。 |
+| 任意受保护路由 + `Authorization: Bearer <access>` | 与 Cookie 会话二选一：带此头只按 Bearer 校验，失败 401，不回退 Cookie。Bearer 写请求**免** `X-CSRF-Token`/Origin，仍需 `Idempotency-Key`、角色、对象范围与模拟同意。`POST /auth/logout` 携 Bearer 时撤销该 family。 |
+| GET `/api/v1/me/overview` | Demo 限定。患者：`{kind:"patient", study_code, consent_current, publication, clinical_plan_state, clinical_plan, teaching_video:{available,status}, feedback_state:no_task|not_recorded|recorded, latest_report, recent:{window_days,reports,performed}}`；READ_ROLES 工作人员：`{kind:"staff", role, participants:[{id,study_code,grade,grade_rule_version,run_status,run_started_at}]}`；其他角色 403。一次授权、一行 `read/overview` 审计；未知为 null，不计算完成率。 |
+
+`/patient/reports` 写入新增可选 `rpe`（整数 6–20）与 `difficulty`（`too_easy|suitable|too_hard`），仅 `activity_state=performed` 时允许，省略即未知；响应同名字段可为 null。
+
+
 ## 坐站测量接口（DEMO-V2-64）
 
 | 方法/路径 | 合同 |

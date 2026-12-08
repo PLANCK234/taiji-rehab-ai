@@ -8,6 +8,8 @@
 
 DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人工指定起点、修正/重测并保留独立版本；含数据库持久化、分页、失败重试和冲突恢复。[接口证据](testing/SPPB_SERVICE_VALIDATION.md) / [网页证据](testing/SPPB_UI_VALIDATION.md)。[PR #11](https://github.com/PLANCK234/taiji-rehab-ai/pull/11)现已含67范围更新并转为可审核，尚未合并；新提交CI不以旧基线代替。现有运行没有量表分或评估草稿副作用。
 
+DEMO-V2-72（分支 `worktree-agent-aced73ee33b43b8f4`，基于 `feat/human-ui-miniprogram-pose`）：新增迁移 `0026_api_bearer_tokens`（只在隔离测试库应用），后端 Bearer 令牌与手机聚合接口、`miniprogram/` 首版；验证见 [TRACEABILITY](TRACEABILITY.md) AT-MP-01。
+
 ## 能做什么（合成数据 Demo）
 
 | 模块 | 状态 | 说明 |
@@ -24,7 +26,7 @@ DEMO-V2-64/65 DONE：AI页可从已存骨架生成五次坐站候选用时，人
 | 患者端（四步流程） | DONE（合成） | 患者账号、发布卡片与教学视频、本机摄像预览、自报反馈与离开保护（团队主分支） |
 | 医护发布 / 自报复核 / 周期 / 人员管理 | DONE（合成） | 合成卡片发布与撤回、患者自报复核、训练时间线与合成周期、`/admin` 人员授权（团队主分支） |
 | 本地视频姿态实验室 | 开关启用 | `POSE_PROTOTYPE_ENABLED=true` 时出现；坐站计时对照（团队主分支） |
-| 微信小程序 | 准备中 | 设计令牌与页面映射见 [设计系统](product/DESIGN_SYSTEM.md)、[小程序方案](product/MINIPROGRAM_PLAN.md) |
+| 微信小程序 | 首版代码（合成） | DEMO-V2-72：患者登录/今日训练/动作库/跟练/反馈/记录/我的 + 工作人员只读；后端 Bearer 令牌（ADR-0032）与 `/me/overview`。Node 结构/类型/单测通过，**未在微信开发者工具或真机运行**。见 [小程序方案](product/MINIPROGRAM_PLAN.md) |
 
 ## 应用最近验证基线（2026-11-26，本地；新模块最终联测见上方记录）
 
