@@ -116,13 +116,13 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   await page.evaluate(() => {
     const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     let first = true;
-    navigator.mediaDevices.getUserMedia = (constraints) => {
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: (constraints: MediaStreamConstraints) => {
       if (first) { first = false; return Promise.reject(new DOMException("Synthetic denial", "NotAllowedError")); }
       return original(constraints);
-    };
+    } });
   });
   await page.getByRole("button", { name: "打开摄像头", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("未获得摄像头权限");
+  await expect(page.getByRole("alert").filter({ hasText: "未获得摄像头权限" })).toBeVisible();
   await page.getByText("如何恢复摄像头", { exact: true }).click();
   await expect(page.getByText(/不需要刷新页面/)).toBeVisible();
   await page.getByRole("button", { name: "重试打开摄像头", exact: true }).click();
