@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { csrfFromCookies } from "../lib/api";
+import { startNavigation, toast } from "../lib/feedback";
 
 export default function LogoutButton({ beforeLogout, onLogoutSuccess }: {
   /** Return false to cancel (e.g. unsaved patient feedback). */
@@ -15,6 +16,8 @@ export default function LogoutButton({ beforeLogout, onLogoutSuccess }: {
 
   function done() {
     onLogoutSuccess?.();
+    toast.success("退出成功");
+    startNavigation();
     router.replace("/login");
     router.refresh();
   }
@@ -40,9 +43,9 @@ export default function LogoutButton({ beforeLogout, onLogoutSuccess }: {
   }
 
   return <span className="row" style={{ gap: 6 }}>
-    <button type="button" className="btn-secondary btn-sm" onClick={logout} disabled={pending}>
+    <button type="button" className="btn-secondary btn-sm" onClick={logout} disabled={pending} aria-busy={pending || undefined}>
       {pending ? "退出中…" : "退出登录"}
     </button>
-    {error && <span role="alert" className="hint" style={{ color: "var(--vermilion)" }}>{error}</span>}
+    {error && <span role="alert" className="hint" style={{ color: "var(--danger)" }}>{error}</span>}
   </span>;
 }

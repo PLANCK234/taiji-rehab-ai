@@ -8,6 +8,8 @@
  *   always carries the CSRF token and an idempotency key so retries are safe.
  */
 
+import { beginWrite, endWrite } from "./feedback";
+
 export type WriteResult<T> = { status: number; value: T | null };
 export type HttpMethod = "POST" | "PUT";
 
@@ -39,11 +41,20 @@ export async function apiGet<T>(
   }
 }
 
-export async function apiSend<T>(
-  path: string,
-  body: object,
-  options: { key?: string; cookie?: string; method?: HttpMethod; fetcher?: typeof fetch; signal?: AbortSignal } = {},
-): Promise<WriteResult<T>> {
+export type SendOptions = {
+  key?: string; cookie?: string; method?: HttpMethod; fetcher?: typeof fetch; signal?: AbortSignal;
+  /** Success toast wording; `false` keeps this write silent (the caller shows its own feedback). */
+  feedback?: string | false;
+};
+
+export async function apiSend<T>(path: string, body: object, options: SendOptions = {}): Promise<WriteResult<T>> {
+  const token = beginWrite();
+  const result = await sendOnce<T>(path, body, options);
+  endWrite(token, { ok: result.value !== null, feedback: options.feedback });
+  return result;
+}
+
+async function sendOnce<T>(path: string, body: object, options: SendOptions): Promise<WriteResult<T>> {
   const { key = crypto.randomUUID(), method = "POST", fetcher = fetch } = options;
   const csrf = csrfFromCookies(options.cookie ?? document.cookie);
   if (!csrf) return { status: 403, value: null };
