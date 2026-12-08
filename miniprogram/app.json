@@ -18,14 +18,29 @@
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#8a94a6",
+    "color": "#66748c",
     "selectedColor": "#1f6fff",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/today/today", "text": "训练" },
-      { "pagePath": "pages/records/records", "text": "记录" },
-      { "pagePath": "pages/mine/mine", "text": "我的" }
+      {
+        "pagePath": "pages/today/today",
+        "text": "训练",
+        "iconPath": "assets/tab/train.png",
+        "selectedIconPath": "assets/tab/train-active.png"
+      },
+      {
+        "pagePath": "pages/records/records",
+        "text": "记录",
+        "iconPath": "assets/tab/records.png",
+        "selectedIconPath": "assets/tab/records-active.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "assets/tab/mine.png",
+        "selectedIconPath": "assets/tab/mine-active.png"
+      }
     ]
   },
   "usingComponents": {

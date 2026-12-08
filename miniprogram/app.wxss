@@ -34,7 +34,7 @@ page {
   line-height: 1.5;
 }
 
-.page { padding: 24rpx 28rpx 64rpx; box-sizing: border-box; }
+.page { padding: 24rpx 28rpx calc(48rpx + env(safe-area-inset-bottom)); box-sizing: border-box; min-height: 100vh; }
 .demo-banner {
   margin-bottom: 20rpx; padding: 12rpx 20rpx; border-radius: var(--radius-s);
   background: var(--night); color: #fff; font-size: 24rpx;
@@ -63,6 +63,17 @@ button::after { border: none; }
 .btn-ghost { background: var(--surface); color: var(--ink-2); border: 2rpx solid var(--line); }
 .btn-danger { background: var(--red); color: #fff; }
 .btn-block { width: 100%; }
+/*
+ * WeChat style v2 gives every native <button> a fixed 184px width, its own
+ * padding/line-height and a grey disabled look. Override them so our buttons
+ * fill their row, keep the label on one line and stay legible when disabled.
+ */
+button.btn { width: auto !important; margin: 0 !important; padding: 0 32rpx !important; line-height: 1.2 !important; white-space: nowrap; }
+button.btn-block { width: 100% !important; }
+button.btn-l { min-height: 104rpx !important; }
+button.btn-primary[disabled] { background: var(--primary-grad) !important; color: #fff !important; }
+button.btn-secondary[disabled] { background: var(--primary-soft) !important; color: var(--primary) !important; }
+button.btn-ghost[disabled] { background: var(--surface) !important; color: var(--ink-3) !important; }
 .btn-l { min-height: 104rpx; font-size: 36rpx; }
 .btn[disabled] { opacity: 0.5; box-shadow: none; }
 .pressed { opacity: 0.72; transform: scale(0.98); }
