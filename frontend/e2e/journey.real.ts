@@ -28,6 +28,19 @@ test("patient four-step shell keeps drafts and never starts training on desktop 
     await page.getByRole("button", { name: "上一步", exact: true }).click();
     await page.getByRole("button", { name: "4. 反馈", exact: true }).click();
     await expect(page.getByLabel("实际时长（分钟，可留空表示未知）")).toHaveValue("10");
+    if (width === 390) {
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+        window.dispatchEvent(new Event("offline"));
+      });
+      await expect(page.getByText(/浏览器提示网络已断开/)).toBeVisible();
+      await page.evaluate(() => {
+        Reflect.deleteProperty(navigator, "onLine");
+        window.dispatchEvent(new Event("online"));
+      });
+      await expect(page.getByText(/浏览器提示网络已断开/)).toHaveCount(0);
+      await expect(page.getByLabel("实际时长（分钟，可留空表示未知）")).toHaveValue("10");
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByRole("button", { name: "返回学习", exact: true }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -100,7 +113,19 @@ test("preparation detects synthetic empty frames, retries the real model and nev
   page.on("response", (r) => { if (r.url().startsWith("http") && new URL(r.url()).origin !== origin) externalResponses.push(r.url()); });
   const model = "**/pose-assets/pose_landmarker_full.task";
   await page.route(model, (route) => route.abort());
+  await page.evaluate(() => {
+    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    let first = true;
+    navigator.mediaDevices.getUserMedia = (constraints) => {
+      if (first) { first = false; return Promise.reject(new DOMException("Synthetic denial", "NotAllowedError")); }
+      return original(constraints);
+    };
+  });
   await page.getByRole("button", { name: "打开摄像头", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("未获得摄像头权限");
+  await page.getByText("如何恢复摄像头", { exact: true }).click();
+  await expect(page.getByText(/不需要刷新页面/)).toBeVisible();
+  await page.getByRole("button", { name: "重试打开摄像头", exact: true }).click();
   await expect(page.getByRole("button", { name: "重试入镜检测", exact: true })).toBeVisible({ timeout: 25_000 });
   const track = await page.getByLabel("本机摄像头预览").evaluateHandle((v: HTMLVideoElement) => (v.srcObject as MediaStream).getVideoTracks()[0]);
   expect(await track.evaluate((t) => t.readyState)).toBe("live");
