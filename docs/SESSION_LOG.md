@@ -939,3 +939,11 @@ CSV 校验和当前视频派生值重算后先进入待确认内存状态，只�
 - 小程序：原生 + TS，参考图蓝白令牌；登录、今日训练、动作库/详情、跟练、反馈、记录、我的、隐私；工作人员只读列表。
 - 验证：Ruff；pytest 151 passed / 11 skipped；PG 集成 12 passed；小程序 check、typecheck、23 单测。开发者工具与真机未运行。
 
+
+## 2026-12-08 DEMO-V2-88 姿态第三轮
+
+- 分支worktree-agent-acf30cb3d34669c6a（基于feat/human-ui-miniprogram-pose bc6bbd8）；冻结基线两运行时、左右连续性守卫、保峰滤波、指标/事件/匹配器与实验室默认关闭的候选处理。
+
+- ml ruff+38 pytest、前端姿态实验室37 vitest、typecheck、eslint通过；V05/V08复跑逐字节一致。未运行后端/浏览器E2E（无后端改动）；未推送。
+
+- 85人工标注BLOCKED（无标签）；86后端v4未开始。

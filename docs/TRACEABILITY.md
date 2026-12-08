@@ -373,3 +373,5 @@ AT-PAT-20 / DEMO-V2-81：NetworkNotice及report-form离线／在线同键手动�
 AT-PAT-21 / DEMO-V2-82：patient-readback.preview.ts核对当前合成反馈双端API及界面、患者403，业务写入0；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
 
 2026-12-08：DEMO-V2-83使用用户在本聊天2026-12-08明确确认的09／11映射，teaching-action-links.test.ts覆盖同名任务与反序素材；不变更正式视频审核。
+
+- DEMO-V2-88 姿态第三轮：实现 ml/taichi_pose、ml/pose_extract、pose-analysis.ts候选处理、pose-processing-panel、pose-baseline-extract.mjs；证据 ml/tests/test_taichi_pose.py、pose-processing.test.ts、pose-processing-panel.test.tsx；[POSE_COACH_ROUND3](testing/POSE_COACH_ROUND3.md)。

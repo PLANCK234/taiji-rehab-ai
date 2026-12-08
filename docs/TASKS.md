@@ -20,6 +20,9 @@
 | DEMO-V2-85 | 合并origin/main（PR #12，72～83）并在合并后HEAD重跑CI | 84；集成者授权 | NOT_STARTED | 需处理两侧TASKS/STATUS/HANDOFF冲突及mobile gateway CI步骤；本轮不合并 |
 | DEMO-V2-86 | 微信小程序首版（患者流程）+ 后端 Bearer 令牌与手机聚合接口 | 现有患者四步流程、患者报告与发布接口 | IN_PROGRESS（代码与自动化验证完成；待微信开发者工具/真机验证） | ADR-0032、0026、`bearer.py`/`token_api.py`/`overview_api.py`、`miniprogram/`；AT-MP-01：后端 Ruff、pytest 151 passed/11 skipped（基线 140/9，新增 11 项 SQLite + 2 项 PG）、PG 集成 12 passed；小程序 check/typecheck/23 单测；开发者工具与真机未运行，上线决策见 Q-MP-01…04 |
 | DEMO-V2-87 | 全站明亮医疗蓝改版、方案页按“今日太极训练”重做、全局点击反馈 | DEMO-V2 方案/训练接口 | DONE（本地） | `frontend/app/style.css`、`components/{toast,route-progress,pending-button,shell-nav,icons}.tsx`、`lib/{feedback,use-action}.ts`、方案页 `plan-client.tsx`；后端 `demo-plan.recent_runs`（近7天开始/完成，仅持久化数据）。剂量/强度/RPE 无配置时显示“未设定”，无数据完成率显示“—”。验收：lint/typecheck、vitest 42 文件 164 项、后端 ruff + pytest 140 passed/9 skipped、真实浏览器 26 项全过；1366/390 截图已人工查看，无横向溢出 |
+| DEMO-V2-88 | 太极姿态第三轮：冻结基线、左右连续性、滤波/缺口、候选指标与事件 | 教练9段授权样本（本机private-data）；Full模型 | DONE（工程） | `ml/taichi_pose`、`ml/pose_extract`、实验室`pose-analysis.ts`候选处理（默认关闭）；ml 38项、前端姿态实验室37项、lint/typecheck通过；见[第三轮](testing/POSE_COACH_ROUND3.md)。真实视频准确性未验证 |
+| DEMO-V2-89 | 第三轮人工标注与真值评估 | 88；两名独立标注员；影像访问授权 | BLOCKED | 按[标注任务](testing/POSE_COACH_ROUND3.md#人工标注任务清单)标左右身份/事件/2D参考角，再跑`ml.taichi_pose.matcher`及守卫/滤波对照；阻断原因：尚无人工标签 |
+| DEMO-V2-90 | 后端`pose-geometry-v4`（守卫+保峰滤波） | 89真值结论；`PoseInput`可选世界坐标（同66） | NOT_STARTED | 后端只存图像点而守卫依赖世界坐标；需新迁移扩展算法版本约束，存在v4行时降级拒绝，v1–v3不变 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。
