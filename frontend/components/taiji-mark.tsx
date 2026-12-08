@@ -1,5 +1,5 @@
 /** Yin–yang brand mark drawn inline (no image request, crisp at any size). */
-export default function TaijiMark({ size = 32, className, dark = "#1f6b5a", light = "#f5f3ee" }: {
+export default function TaijiMark({ size = 32, className, dark = "#1d6fe8", light = "#ffffff" }: {
   size?: number; className?: string; dark?: string; light?: string;
 }) {
   return <svg className={className} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">

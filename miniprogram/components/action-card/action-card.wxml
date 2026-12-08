@@ -1,0 +1,10 @@
+<view class="tj-action" hover-class="pressed" hover-stay-time="80" bindtap="onTap" aria-role="button" aria-label="{{name}}">
+  <view wx:if="{{explained}}" class="tj-action__ribbon">讲解</view>
+  <view class="tj-action__icon"><text>太极</text></view>
+  <view class="tj-action__chips">
+    <tj-chip wx:if="{{grade}}" text="{{grade}}级" tone="amber" />
+    <tj-chip wx:else text="{{category}}" tone="blue" />
+  </view>
+  <view class="tj-action__name">{{name}}</view>
+  <view class="tj-action__meta">{{stepCount > 0 ? stepCount + '步' : '要领待补充'}}</view>
+</view>

@@ -9,18 +9,17 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api import AuthContext, audit, current_auth, require_csrf
+from app.bearer import revoke_user_credentials
 from app.db import get_db
 from app.intake import reserve_write
 from app.intake_api import idempotency_header
 from app.models import (
-    LoginSession,
     Participant,
     ParticipantAssignment,
     Study,
     StudyAssignment,
     SyntheticStaffChange,
     User,
-    utc_now,
 )
 from app.runtime import require_demo
 from app.security import password_hash
@@ -203,12 +202,7 @@ def change_staff(
         if row.is_active == active:
             raise HTTPException(status_code=409, detail="active state unchanged")
         row.is_active = active
-    for session in db.scalars(
-        select(LoginSession).where(
-            LoginSession.user_id == row.id, LoginSession.revoked_at.is_(None)
-        )
-    ):
-        session.revoked_at = utc_now()
+    revoke_user_credentials(db, row.id)
     db.add(
         SyntheticStaffChange(
             id=event_id,

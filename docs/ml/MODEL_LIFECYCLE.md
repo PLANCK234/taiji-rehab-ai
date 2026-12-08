@@ -34,3 +34,9 @@ An ~60-person initial study is generally exploratory. Do not assert clinical uti
 - Public GPT inference over identifiable or unapproved patient data.
 
 ENG-03A is limited to offline synthetic QA and participant-level split verification. Its train/validation/test names are split-index infrastructure, not evidence that a model has been fitted or evaluated. The generated manifest has no target. V0 comparison, temporal feature cutoff, signed clinical review, model registry and release gates above remain unimplemented.
+
+## 已实现：临床回归与独立评测 v1（68～71）
+
+`backend/app/clinical_engine.py` 提供可复现的L2梯度候选：按对象训练/验证/测试，时间模式拒绝跨队列时间交叉；仅训练集拟合缺失填补/标准化。objective为客观SPPB复评差值，不使用满意度/RPE。计划剂量与实际完成分离，训练中从未观察的剂量不会通过随机初始化影响选择。固定seed、初值/终值、损失/迭代/学习率、常数基线MAE、时窗和数据/模型哈希进入冻结记录。
+
+先显式启用候选，再默认shadow对照；rank须显式选择，且只重排已符合专家规则的模板。撤回模型使依赖它的患者卡失效，旧版本可再次启用；不重算历史。`ml/clinical_train.py` 可从授权快照离线复现并拒绝哈希篡改/覆盖已有文件。独立等级、计时和方案三种报告各有任务口径；拟合/验证对象及人工覆盖不得冒充AI测试。见[算法/操作](../product/CLINICAL_AI_WORKBENCH.md)与[验证](../testing/CLINICAL_AI_VALIDATION.md)。当前仅合成样本，无真人精度、因果疗效或回归预测区间。

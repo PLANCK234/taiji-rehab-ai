@@ -1,0 +1,21 @@
+{
+  "name": "taiji-rehab-miniprogram",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WeChat mini-program for the synthetic Tai Chi rehabilitation demo",
+  "type": "module",
+  "scripts": {
+    "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
+    "check": "node scripts/check.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "verify": "npm run check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "miniprogram-api-typings": "^5.3.1",
+    "typescript": "~5.9.3"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

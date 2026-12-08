@@ -1,5 +1,7 @@
 # Requirements traceability
 
+AT-MP-01 / DEMO-V2-86：[ADR-0032](decisions/0032-miniprogram-bearer-tokens.md)；`backend/app/bearer.py`、`token_api.py`、`overview_api.py`、`api.py`（current_auth/require_csrf）、0026 迁移；`backend/tests/test_bearer_auth.py`（Bearer 正常/过期/撤销/轮换与重放/越权/Cookie 仍需 CSRF/Bearer 免 CSRF/聚合接口）与 `test_bearer_postgres.py`（并发刷新行锁、0026 回滚守卫）；`miniprogram/`（`npm run check`、`npm run typecheck`、`npm test` 23 项）。2026-12-08 本机：Ruff 通过、pytest 151 passed / 11 skipped、`scripts/run_eng04_integration.py` 迁移 up/check/down/up 与 PG 12 passed。微信开发者工具与真机未验证。
+
 AT-CLIN-DOC-01 / DEMO-V2-67：[伦理依据及公开副本](evidence/CKLL-20260904.md)、[临床AI待开发计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md)、[ADR-0028](decisions/0028-authorized-clinical-ai-development.md)；AGENTS/PRD/范围/问题/任务/模型生命周期已同步。仅声明文档与证据检查，不复用旧单测数字冒充本轮新算法实现。
 
 AT-AI-MEASURE-03 / DEMO-V2-65：`frontend/lib/sppb.ts`、`ai-assessment/sppb-panel.tsx`与page/pose-client接线；纯逻辑/组件及实际浏览器见 [网页验收](testing/SPPB_UI_VALIDATION.md)；无新迁移或医学评分规则。
@@ -317,6 +319,17 @@ DEMO-V2-41 上线烟测：本机验证 SYN-001 版本 5 可见筛选、原摘要
 - 测试：`task-feedback.test.tsx`、`report-form.test.tsx`、`feedback-leave-guard.test.tsx` 与实际 `e2e/patient.real.ts`；[合并证据](testing/PR9-MAIN-INTEGRATION.md)。
 - 原个人 DEMO-V2-38/39/40/41 改记44/45/46/47；证据文件名保留。团队38～41保持原义。
 
+## 临床 AI 68～71 工程追踪（2026-11-26）
+
+| Task / 验收 | 实现 | 证据 |
+|---|---|---|
+| 68 / AT-CLIN-01 | clinical_schemas、clinical_policies/changes、0025、/clinical专家编辑 | backend/tests/test_clinical_ai.py、test_clinical_postgres.py、clinical-client.test.tsx |
+| 69 / AT-CLIN-02 | clinical_engine/clinical_api、源评分/约束决策/人工覆盖、patient clinical-plan card | 后端专项、clinical-plan-card.test.tsx、clinical.real.ts |
+| 70 / AT-CLIN-03 | fit_regression/predict、冻结DB快照、ml.clinical_train、影子/排序 | 可复现/泄漏/时窗/CLI与四对象浏览器 |
+| 71 / AT-CLIN-04 | 独立等级/计时/方案evaluation、发布/撤回/摘要 | 未知/单位/分母/真实指标测试与真实浏览器 |
+| 84 / 审计 | clinical_api回放/性能、demo_api审计、lib/clinical引用文本、HANDOFF门禁 | backend/tests/test_gap_audit_hardening.py、frontend/lib/clinical.test.ts；[审计](testing/GAP_AUDIT_2026-12-08.md) |
+
+契约：[工作台](product/CLINICAL_AI_WORKBENCH.md)、[ADR-0029](decisions/0029-clinical-ai-workbench.md)；执行结果统一记录于[验证](testing/CLINICAL_AI_VALIDATION.md)。共享库、真实视频、人体识别精度和临床疗效不包含在软件工程验收中。
 ## 2026-12-08 DEMO-V2-72 / AT-PAT-10
 
 `frontend/app/patient/journey.tsx` / `teaching-player.tsx`：跳过与当前片段结束衔接、可关闭、草稿/摄像头边界；组件与播放器测试覆盖失败/后台/其他步骤；`e2e/journey.real.ts`覆盖无视频跳过、320/390视口和草稿；`e2e/teaching.preview.ts`覆盖真实媒体ended、13片读取与权限。完整结果见[验证记录](testing/PATIENT-CONTINUOUS-FLOW.md)。
@@ -360,3 +373,5 @@ AT-PAT-20 / DEMO-V2-81：NetworkNotice及report-form离线／在线同键手动�
 AT-PAT-21 / DEMO-V2-82：patient-readback.preview.ts核对当前合成反馈双端API及界面、患者403，业务写入0；见[独立验收](testing/PATIENT-INDEPENDENT-UAT.md)。
 
 2026-12-08：DEMO-V2-83使用用户在本聊天2026-12-08明确确认的09／11映射，teaching-action-links.test.ts覆盖同名任务与反序素材；不变更正式视频审核。
+
+- DEMO-V2-88 姿态第三轮：实现 ml/taichi_pose、ml/pose_extract、pose-analysis.ts候选处理、pose-processing-panel、pose-baseline-extract.mjs；证据 ml/tests/test_taichi_pose.py、pose-processing.test.ts、pose-processing-panel.test.tsx；[POSE_COACH_ROUND3](testing/POSE_COACH_ROUND3.md)。

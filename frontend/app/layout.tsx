@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import RouteProgress from "../components/route-progress";
+import { Toaster } from "../components/toast";
 import "./style.css";
 
 export const metadata: Metadata = {
@@ -6,8 +8,12 @@ export const metadata: Metadata = {
   description: "面向研究人员的太极拳康复分级评估与科研数据平台（合成数据演示）",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1f6b5a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1d6fe8" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="zh-CN"><body>{children}</body></html>;
+  return <html lang="zh-CN"><body>
+    <RouteProgress />
+    {children}
+    <Toaster />
+  </body></html>;
 }

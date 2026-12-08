@@ -1,0 +1,9 @@
+.mine__avatar {
+  width: 112rpx; height: 112rpx; border-radius: 50%; background: var(--night); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10rpx var(--primary-soft); flex-shrink: 0;
+}
+.mine__row { min-height: var(--touch); border-bottom: 2rpx solid var(--line); padding: 0 8rpx; border-radius: var(--radius-s); }
+.mine__current { margin-top: 12rpx; word-break: break-all; }
+.mine__logout { color: var(--red); }
+.mine__confirm { padding: 32rpx; border-radius: var(--radius-l); background: var(--surface); border: 4rpx solid var(--red-soft); box-shadow: var(--shadow); }
+.mine__half { flex: 1; }

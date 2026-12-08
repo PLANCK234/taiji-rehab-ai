@@ -42,8 +42,10 @@ These are engineering **proposals**, pending team acceptance; not signed hospita
 - [ADR-0024](0024-synthetic-feedback-review.md): exact-revision, append-only nonclinical staff reviews; source feedback and pose counts remain unchanged.
 - [ADR-0024 本地 Demo 自动备份](0024-local-demo-backup.md)
 
+- [ADR-0029](0029-clinical-ai-workbench.md)：版本化专家参数、自动决策/患者推送、冻结回归和独立评测。
 - [ADR-0029](0029-patient-camera-handoff.md)：患者准备流所有权提升，训练借用同一摄像头，手动开始并隔离计数，离开释放。
 
 - [ADR-0030](0030-patient-post-training-analysis.md)：训练后取景结果、零／非法计数与显式反馈保存分离，不把工程覆盖率当作动作分数。
 
 - [ADR-0031](0031-lan-only-mobile-test-gateway.md)：短期本机CA与私网HTTPS手机测试入口，精确来源、Secure Cookie及原库回退。
+- [ADR-0032](0032-miniprogram-bearer-tokens.md)：小程序 Bearer access/refresh 令牌（仅存哈希、轮换与重放检测）；仅 Bearer 免 CSRF；`/me/overview` 手机聚合接口。

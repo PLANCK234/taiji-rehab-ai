@@ -113,6 +113,71 @@ class SppbReview(Base):
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class ClinicalPolicy(Base):
+    __tablename__ = "clinical_policies"
+    __table_args__ = (UniqueConstraint("study_id", "revision_no"),
+                      CheckConstraint("revision_no > 0", name="ck_clinical_policy_revision"))
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    revision_no: Mapped[int] = mapped_column()
+    config: Mapped[dict] = mapped_column(JSON)
+    reason: Mapped[str] = mapped_column(String(1000))
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalExperiment(Base):
+    __tablename__ = "clinical_experiments"
+    __table_args__ = (CheckConstraint("kind IN ('model','evaluation')",
+                                      name="ck_clinical_experiment_kind"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    input_data: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalDecision(Base):
+    __tablename__ = "clinical_decisions"
+    __table_args__ = (Index("ix_clinical_decision_participant", "participant_id", "created_at"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    participant_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("participants.id"))
+    policy_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("clinical_policies.id"))
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_decisions.id"))
+    input_data: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
+class ClinicalChange(Base):
+    __tablename__ = "clinical_changes"
+    __table_args__ = (
+        UniqueConstraint("study_id", "revision_no"),
+        CheckConstraint("revision_no > 0", name="ck_clinical_change_revision"),
+        CheckConstraint("operation IN ('activate','publish','withdraw')",
+                        name="ck_clinical_change_operation"),
+        CheckConstraint("(CASE WHEN policy_id IS NULL THEN 0 ELSE 1 END + "
+                        "CASE WHEN decision_id IS NULL THEN 0 ELSE 1 END + "
+                        "CASE WHEN experiment_id IS NULL THEN 0 ELSE 1 END) = 1",
+                        name="ck_clinical_change_target"),
+    )
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    study_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("studies.id"))
+    revision_no: Mapped[int] = mapped_column()
+    operation: Mapped[str] = mapped_column(String(20))
+    policy_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_policies.id"))
+    decision_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("clinical_decisions.id"))
+    experiment_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("clinical_experiments.id"),
+    )
+    reason: Mapped[str] = mapped_column(String(1000))
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
@@ -288,6 +353,17 @@ class DemoPatientReportRevision(Base):
             "(discomfort_state != 'reported' AND discomfort_note IS NULL)",
             name="ck_patient_report_discomfort_shape",
         ),
+        CheckConstraint(
+            "rpe IS NULL OR (rpe >= 6 AND rpe <= 20)", name="ck_patient_report_rpe"
+        ),
+        CheckConstraint(
+            "difficulty IS NULL OR difficulty IN ('too_easy','suitable','too_hard')",
+            name="ck_patient_report_difficulty",
+        ),
+        CheckConstraint(
+            "activity_state = 'performed' OR (rpe IS NULL AND difficulty IS NULL)",
+            name="ck_patient_report_effort_shape",
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -303,6 +379,9 @@ class DemoPatientReportRevision(Base):
     actual_minutes: Mapped[int | None] = mapped_column()
     discomfort_state: Mapped[str] = mapped_column(String(20), nullable=False)
     discomfort_note: Mapped[str | None] = mapped_column(String(500))
+    # Patient self-reported Borg RPE (6-20) and coarse difficulty; NULL means unknown/missing.
+    rpe: Mapped[int | None] = mapped_column()
+    difficulty: Mapped[str | None] = mapped_column(String(20))
     change_reason: Mapped[str | None] = mapped_column(String(500))
     recorded_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
@@ -686,6 +765,27 @@ class LoginSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApiToken(Base):
+    """Bearer access/refresh credentials for non-browser clients; only SHA-256 hashes stored."""
+
+    __tablename__ = "api_tokens"
+    __table_args__ = (
+        CheckConstraint("kind IN ('access','refresh')", name="ck_api_token_kind"),
+        Index("ix_api_tokens_user_id", "user_id"),
+        Index("ix_api_tokens_family_id", "family_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
+    family_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    rotated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

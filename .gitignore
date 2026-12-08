@@ -23,3 +23,11 @@ exports/
 model-artifacts/
 frontend/public/pose-assets/
 .ruff_cache/
+
+# Private research material: coach videos and original ethics scan (never commit)
+mywork/
+/*.pdf
+.claude/
+*.log
+miniprogram/project.private.config.json
+miniprogram/node_modules/

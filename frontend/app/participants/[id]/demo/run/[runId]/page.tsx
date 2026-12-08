@@ -28,8 +28,8 @@ export default async function DemoRunPage({ params }: { params: Promise<{ id: st
   return <AppShell user={user} wide>
     <Crumbs items={[{ href: "/workspace", label: "研究工作台" }, { href: `/participants/${id}`, label: participant?.study_code ?? "编号对象" },
       { href: `/participants/${id}/demo`, label: "训练方案" }, { label: "本次训练" }]} />
-    <p style={{ marginTop: -6 }}><Link href={`/participants/${id}/demo`}>← 返回演示方案</Link></p>
-    <PageHeader eyebrow="Demo · 训练进行记录" title="本次训练" sub="每一步操作都会立即保存；刷新或换设备后可以继续。" />
+    <Link className="back-link" href={`/participants/${id}/demo`}>← 返回演示方案</Link>
+    <PageHeader eyebrow="演示 · 训练进行记录" title="本次训练" sub="每一步操作都会立即保存；刷新或换设备后可以继续。" />
     <RunClient run={run} actions={actions ?? []} feedbackCount={feedback?.length ?? 0} canWrite={can.write(user.role)} />
   </AppShell>;
 }

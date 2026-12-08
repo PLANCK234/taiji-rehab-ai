@@ -9,13 +9,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api import AuthContext, audit, authorized_participant, current_auth, require_csrf
+from app.bearer import revoke_user_credentials
 from app.db import get_db
 from app.intake import reserve_write
 from app.intake_api import READ_ROLES, idempotency_header
 from app.models import (
     DemoPatientBinding,
     DemoPatientPublication,
-    LoginSession,
     Participant,
     utc_now,
 )
@@ -302,12 +302,6 @@ def revoke_patient_binding(
     if binding is None:
         raise HTTPException(status_code=404, detail="active binding not found")
     binding.revoked_at = utc_now()
-    for session in db.scalars(
-        select(LoginSession).where(
-            LoginSession.user_id == binding.user_id,
-            LoginSession.revoked_at.is_(None),
-        )
-    ):
-        session.revoked_at = utc_now()
+    revoke_user_credentials(db, binding.user_id)
     audit(db, "revoke", "demo_patient_binding", "allowed", auth.user.id, participant_id)
     db.commit()

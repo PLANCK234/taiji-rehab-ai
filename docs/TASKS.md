@@ -12,10 +12,17 @@
 | DEMO-V2-65 | AI评估页坐站测量及人工复核面板 | DEMO-V2-64 | DONE | AT-AI-MEASURE-03：已有骨架测量、人工起点、独立人工结果/历史、失败恢复、409和分页；前端lint/typecheck、141项测试、生产构建、全套真实浏览器25项通过；1366/390截图亲检、无溢出、按钮≥44px。见[证据](testing/SPPB_UI_VALIDATION.md)；无临床计分 |
 | DEMO-V2-66 | 可选worldLandmarks及3D角度对照 | 当前MediaPipe Worker/既有2D版本与验证链 | NOT_STARTED | 扩展带版本的可选33点世界坐标输入并向后兼容；保留旧2D报告及缺失语义；仅3D角度对照，不推断地面距离或医学分；已知旋转/缺失单测与真实模型浏览器验证，必要时新增迁移，不改0024历史 |
 | DEMO-V2-67 | 伦理证据、临床开发范围及回归优化待开发计划 | 用户本轮授权及CKLL-20260904 | DONE | AT-CLIN-DOC-01：1页批件及公开副本视觉/哈希核对；开发授权/参数来源/实测表现分开；解除旧笼统阻断，新增68–71；交接143 Task IDs/链接及diff检查通过。见[验收](testing/CLINICAL_SCOPE_VALIDATION.md)；本轮无应用代码/数据库改动，更新进入PR #11 |
-| DEMO-V2-68 | 临床分级/剂量/禁忌参数注册与专家调参 | 67开发授权；具体配置来源作为输入，不阻塞框架 | NOT_STARTED | backend规则schema及版本/来源/seed、frontend编辑和调参；配置空值不当零，模型与临床参数分存，专家修改追加；可复现及权限/历史/回滚测试，见[计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md) |
-| DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工分数与有效策略 | NOT_STARTED | 分数→分级→配置允许集合内方案/剂量，自动和人工模式、覆盖/撤回/追踪；禁止跨版本混算，缺失与禁忌冲突测试；API/PG/浏览器验收 |
-| DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结样本/标签与时间截止 | NOT_STARTED | ml固定基线/Ridge/可训练候选、seed与参数更新、对象和时间隔离、预处理防泄漏、比较/注册/影子对照；合成先验算法验证，真实效果仅报告实测 |
-| DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立标注及评测协议；不依赖虚构准确率 | NOT_STARTED | 指标/样本量/区间/亚组/版本报告及展示；未测显示未验证，宣传内容引用实际报告；识别率与康复结局分开；无数据及版本错配验收 |
+| DEMO-V2-68 | 临床分级/剂量/禁忌参数注册与专家调参 | 67开发授权 | DONE | 0025/clinical_schemas/API/engine、专家工作台；参数来源/seed/缺值/版本/启用/撤回；AT-CLIN-01，后端/PG/前端/浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-69 | AI分数驱动方案决策及推送 | 68参数契约，既有AI/人工来源 | DONE | 配置内方案生成、姿态质量与SPPB分离、自动/人工模式、覆盖/撤回、患者本人方案卡；AT-CLIN-02，权限/同意/幂等/源版本/冲突及浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-70 | 训练结局驱动的回归优化 | 68契约；冻结真实数据库来源及目标时窗 | DONE | backend/clinical_engine.py纯函数、API冻结样本、seed梯度L2/基线、对象及可选时间隔离、候选/生效模型及冻结输入查看；AT-CLIN-03，复现/泄漏/时窗测试；仅合成数据验证；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-71 | 识别/分级/方案评测和宣传引用模块 | 独立参考及有效来源 | DONE | 独立等级/计时报告、指标/区间/亚组/来源版本、发布/撤回与可引用摘要；AT-CLIN-04，未知/独立性/版本/发布权限及浏览器验收；2026-12-08最终联测：后端145/9skip、PG10、前端152、构建、Chrome26，见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-84 | 缺口审计与加固（clinical幂等回放、performance N+1、未知≠0引用、未测端点、HANDOFF门禁） | 68～71 | DONE | clinical_api/demo_api/lib/clinical、test_gap_audit_hardening；145/9skip、152前端；见[审计](testing/GAP_AUDIT_2026-12-08.md) |
+| DEMO-V2-85 | 合并origin/main（PR #12，72～83）并在合并后HEAD重跑CI | 84；集成者授权 | NOT_STARTED | 需处理两侧TASKS/STATUS/HANDOFF冲突及mobile gateway CI步骤；本轮不合并 |
+| DEMO-V2-86 | 微信小程序首版（患者流程）+ 后端 Bearer 令牌与手机聚合接口 | 现有患者四步流程、患者报告与发布接口 | IN_PROGRESS（代码与自动化验证完成；待微信开发者工具/真机验证） | ADR-0032、0026、`bearer.py`/`token_api.py`/`overview_api.py`、`miniprogram/`；AT-MP-01：后端 Ruff、pytest 151 passed/11 skipped（基线 140/9，新增 11 项 SQLite + 2 项 PG）、PG 集成 12 passed；小程序 check/typecheck/23 单测；开发者工具与真机未运行，上线决策见 Q-MP-01…04 |
+| DEMO-V2-87 | 全站明亮医疗蓝改版、方案页按“今日太极训练”重做、全局点击反馈 | DEMO-V2 方案/训练接口 | DONE（本地） | `frontend/app/style.css`、`components/{toast,route-progress,pending-button,shell-nav,icons}.tsx`、`lib/{feedback,use-action}.ts`、方案页 `plan-client.tsx`；后端 `demo-plan.recent_runs`（近7天开始/完成，仅持久化数据）。剂量/强度/RPE 无配置时显示“未设定”，无数据完成率显示“—”。验收：lint/typecheck、vitest 42 文件 164 项、后端 ruff + pytest 140 passed/9 skipped、真实浏览器 26 项全过；1366/390 截图已人工查看，无横向溢出 |
+| DEMO-V2-88 | 太极姿态第三轮：冻结基线、左右连续性、滤波/缺口、候选指标与事件 | 教练9段授权样本（本机private-data）；Full模型 | DONE（工程） | `ml/taichi_pose`、`ml/pose_extract`、实验室`pose-analysis.ts`候选处理（默认关闭）；ml 38项、前端姿态实验室37项、lint/typecheck通过；见[第三轮](testing/POSE_COACH_ROUND3.md)。真实视频准确性未验证 |
+| DEMO-V2-89 | 第三轮人工标注与真值评估 | 88；两名独立标注员；影像访问授权 | BLOCKED | 按[标注任务](testing/POSE_COACH_ROUND3.md#人工标注任务清单)标左右身份/事件/2D参考角，再跑`ml.taichi_pose.matcher`及守卫/滤波对照；阻断原因：尚无人工标签 |
+| DEMO-V2-90 | 后端`pose-geometry-v4`（守卫+保峰滤波） | 89真值结论；`PoseInput`可选世界坐标（同66） | NOT_STARTED | 后端只存图像点而守卫依赖世界坐标；需新迁移扩展算法版本约束，存在v4行时降级拒绝，v1–v3不变 |
 
 > 2026-10-31 REAL-01 接续从 `9ea36c8` 合并检查点核对本表与实际代码。此前 S6-01 分支的差异归档见[差异记录](archive/testing/S6-01-REMOTE-RECONCILIATION.md)；下方 REAL 任务是新目标的工程拆分，真实患者数据上线另需机构审批。
 C-01 已实现实时检出调参与分层提示；下一步记录同一手机的侧身、外套、空画面表现。

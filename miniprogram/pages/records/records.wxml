@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="title-xl">训练记录</view>
+  <view class="muted records__sub">按记录时间倒序，显示每条记录的最新版本{{refreshing ? ' · 正在更新…' : ''}}</view>
+
+  <view wx:if="{{state === 'loading'}}">
+    <view class="skeleton skeleton-line"></view>
+    <view class="skeleton skeleton-line"></view>
+    <view class="skeleton skeleton-line"></view>
+  </view>
+
+  <tj-card wx:elif="{{state === 'error'}}">
+    <tj-empty-state tone="error" title="记录加载失败" description="{{errorMessage}}" action-text="重新加载" bind:action="onRetry" />
+  </tj-card>
+
+  <tj-card wx:elif="{{state === 'staff'}}">
+    <tj-empty-state title="请在 Web 工作台查看" description="工作人员的对象训练记录、反馈与复核在 Web 端处理" />
+  </tj-card>
+
+  <tj-card wx:elif="{{rows.length === 0}}">
+    <tj-empty-state title="还没有训练记录" description="完成一次跟练并提交反馈后会显示在这里" action-text="去训练" bind:action="onGoTrain" />
+  </tj-card>
+
+  <view wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="records__item">
+      <view class="row between">
+        <text class="title-m">{{item.date}}</text>
+        <tj-chip text="{{item.activity}}" tone="{{item.activity === '已完成训练' ? 'green' : item.activity === '缺失' ? 'gray' : 'amber'}}" />
+      </view>
+      <view class="records__facts">
+        <text>时长：{{item.minutes}}</text>
+        <text>强度：{{item.rpe}}</text>
+        <text>难度：{{item.difficulty}}</text>
+        <text>不适：{{item.discomfort}}</text>
+      </view>
+      <view wx:if="{{item.note}}" class="text-2 records__note">说明：{{item.note}}</view>
+      <view wx:if="{{item.revised}}" class="muted">此记录已更正</view>
+    </view>
+  </view>
+</view>

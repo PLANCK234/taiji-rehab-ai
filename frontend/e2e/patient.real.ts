@@ -49,6 +49,7 @@ test("synthetic patient sees only own portal and loses access after binding revo
         body: JSON.stringify({
           document_version: "SYN-DEMO-V1", purpose_code: "SYN-DEMO-PATIENT",
           decision: "granted", photo_scope: false,
+          change_reason: "SYN-PATIENT-E2E重新确认模拟同意",
         }),
       });
       if (consent.status !== 201) throw new Error(`synthetic consent failed: ${consent.status}`);

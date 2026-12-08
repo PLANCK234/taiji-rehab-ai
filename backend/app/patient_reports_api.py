@@ -58,6 +58,13 @@ class PatientReportWrite(BaseModel):
     actual_minutes: StrictInt | None = Field(default=None, ge=0)
     discomfort_state: Literal["reported", "none", "unknown"]
     discomfort_note: str | None = Field(default=None, min_length=1, max_length=500)
+    # Optional self-reported Borg RPE / coarse difficulty; omitted or null means unknown.
+    rpe: StrictInt | None = Field(
+        default=None, ge=6, le=20, exclude_if=lambda value: value is None
+    )
+    difficulty: Literal["too_easy", "suitable", "too_hard"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     change_reason: str | None = Field(default=None, min_length=5, max_length=500, pattern=r"^SYN-")
 
     @field_validator("observed_at")
@@ -69,6 +76,10 @@ class PatientReportWrite(BaseModel):
     def check_shape(self) -> "PatientReportWrite":
         if self.activity_state != "performed" and self.actual_minutes is not None:
             raise ValueError("minutes require performed activity")
+        if self.activity_state != "performed" and (
+            self.rpe is not None or self.difficulty is not None
+        ):
+            raise ValueError("effort ratings require performed activity")
         if (self.discomfort_state == "reported") != (self.discomfort_note is not None):
             raise ValueError("reported discomfort requires a note; other states forbid it")
         if self.expected_revision > 0 and not self.change_reason:
@@ -96,6 +107,8 @@ class PatientReportView(BaseModel):
     actual_minutes: int | None
     discomfort_state: Literal["reported", "none", "unknown"]
     discomfort_note: str | None
+    rpe: int | None = None
+    difficulty: Literal["too_easy", "suitable", "too_hard"] | None = None
     change_reason: str | None
     recorded_by: uuid.UUID
     recorded_at: datetime

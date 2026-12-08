@@ -95,9 +95,9 @@ export default function ParticipantList({ accountId, participants, plans, studie
           <Link className="code" href={`/participants/${item.id}`}>{item.study_code}</Link>
           <div className="meta">
             <span className="hint">{studyById.get(item.study_id) ?? "所属研究暂不可用"}</span>
-            {grade ? <Badge tone={graded ? "jade" : "gray"}>{gradeNames[grade.functional_grade]}</Badge>
-              : <Badge tone="amber">待评估</Badge>}
-            {plan?.current_run && <Badge tone="blue">训练{runStatusNames[plan.current_run.status]}</Badge>}
+            {grade ? <Badge tone={graded ? "success" : "gray"}>{gradeNames[grade.functional_grade]}</Badge>
+              : <Badge tone="warn">待评估</Badge>}
+            {plan?.current_run && <Badge tone="primary">训练{runStatusNames[plan.current_run.status]}</Badge>}
           </div>
         </div>
         <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>

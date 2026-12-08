@@ -20,7 +20,7 @@ export default async function PoseLabPage({ params }: { params: Promise<{ id: st
 
   return <main className="wide-page">
     <Link href={`/participants/${participant.id}`}>← 返回编号对象</Link>
-    <div className="eyebrow">LOCAL TECHNICAL PROTOTYPE</div>
+    <div className="eyebrow">本机技术原型 · 仅合成测试</div>
     <h1>视频姿态与运动学实验室</h1>
     <p>编号对象：{participant.study_code}</p>
     <p role="status"><strong>仅用于姿态识别可行性验证，不生成临床评分、康复分级或训练处方。</strong></p>

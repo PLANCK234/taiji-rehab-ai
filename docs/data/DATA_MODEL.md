@@ -63,6 +63,8 @@ The additive migration permits the `patient` user role and creates `demo_patient
 
 ## Synthetic patient self-report revisions `0010_demo_patient_report` (2026-11-05)
 
+`api_tokens` (0026, ADR-0032) stores Bearer access/refresh credentials for the mini-program as SHA-256 `token_hash` only, with `user_id`, `family_id`, `kind` (`access|refresh`), `expires_at`, `rotated_at` and `revoked_at`; rotation marks the used refresh row, reuse revokes the family. Rows are credentials, not research evidence; downgrade drops the table. 0026 also adds nullable patient-report `rpe` (6–20) and `difficulty` (`too_easy|suitable|too_hard`), allowed only for `performed`; null means unknown, and downgrade is refused while any value is stored.
+
 `demo_patient_report_revisions` stores append-only patient-authored snapshots under a stable `report_id` and increasing `revision_no`: occurred time, explicit activity state (`performed|not_performed|unknown`), optional actual minutes only if performed, explicit discomfort state (`reported|none|unknown`), description only if reported, synthetic correction reason, actor and UTC record time. No row means unknown; a null duration remains unknown and an explicit `none` is not inferred from silence. This separate source never creates or modifies staff `training_sessions`, completion, safety-event classification or a clinical plan. Current simulated consent is needed for new writes; a revoked binding blocks patient access. Free-text discomfort is not included in existing coded CSV export. Migration is additive; populated database downgrade is not approved.
 
 ## Manual synthetic cycles `0011_synthetic_cycles` (backend checkpoint, 2026-11-06)
@@ -82,3 +84,9 @@ The original `demo_participant_profiles` row remains an immutable initial snapsh
 新增 `demo_patient_report_reviews`，以 `report_revision_id` 外键关联不可变的反馈修订；不重复存 participant_id，读取按源反馈联表限定对象。`(report_revision_id, review_no)` 唯一，序号正数，结果仅 reviewed/unable，备注 1–500 字。人员外键及 UTC 时间由服务端填入。表仅追加，不改已有表或行；没有级联删除。
 
 仅在隔离临时库演练 downgrade。现用数据库先留存可恢复备份、执行向前迁移；有记录后回滚应用保留新表，不对现用库执行 downgrade。
+
+## 0025 临床 AI 追加模型
+
+`clinical_policies`：study_id + revision_no唯一，config JSON、来源/seed/模式/评分映射/模板剂量/禁忌、创建者和理由；不修改旧版本。`clinical_decisions`：participant_id、policy_id、parent_id（人工覆盖），input_data保存源revision/pose/model和flags，result保存当时分数、等级、阶段、模板、参数及四类证据区别。
+
+`clinical_experiments`：study_id、kind=model/evaluation、input_data冻结请求/DB快照和result指标/参数/哈希/版本。`clinical_changes`：study_id + revision_no唯一，activate/publish/withdraw、策略/决策/实验外键恰一、理由/人员/时间。当前生效状态由事件推导，撤回不删除源记录。迁移只增量建表；非空新表拒绝降级删除，空库可回退。工作台摘要隐藏对象划分ID，完整快照逐对象授权。

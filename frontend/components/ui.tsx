@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type Tone = "jade" | "amber" | "red" | "blue" | "ink" | "gray";
+export type Tone = "primary" | "success" | "warn" | "danger" | "gold" | "ink" | "gray";
 
 export function Badge({ tone = "gray", plain = false, children }: { tone?: Tone; plain?: boolean; children: ReactNode }) {
   return <span className={`badge badge-${tone}${plain ? " plain" : ""}`}>{children}</span>;

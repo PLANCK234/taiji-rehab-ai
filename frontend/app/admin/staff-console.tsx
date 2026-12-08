@@ -29,7 +29,7 @@ export default function StaffConsole({ initialStaff, scope }: {
     const result = await postIntake<Staff>(path, body, crypto.randomUUID(), document.cookie);
     setBusy(false);
     if (!result.value) {
-      setMessage(result.status === 409 ? "记录已变化，请刷新页面后重试。" : `操作失败（${result.status}），请核对权限与输入。`);
+      setMessage(result.status === 409 ? "记录已变化，请刷新页面后重试。" : result.status === 403 ? "没有此操作权限，或登录已过期，请刷新页面。" : "操作未完成，请核对输入后重试。");
       return null;
     }
     update(result.value);
@@ -74,7 +74,7 @@ export default function StaffConsole({ initialStaff, scope }: {
         <select id="staff-role" name="role">{roles.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}</select>
         <label htmlFor="staff-password">初始密码（至少 12 位）</label>
         <input id="staff-password" name="password" type="password" minLength={12} autoComplete="new-password" required />
-        <button type="submit" disabled={busy}>建立账号</button>
+        <button type="submit" disabled={busy} aria-busy={busy || undefined}>{busy ? "处理中…" : "建立账号"}</button>
       </form>
     </section>
     <section>
@@ -93,14 +93,14 @@ export default function StaffConsole({ initialStaff, scope }: {
           {current.is_active ? "停用账号" : "启用账号"}
         </button>
         <h3>研究权限</h3>
-        <ul>{scope.studies.map((item) => {
+        <ul className="list">{scope.studies.map((item) => {
           const assigned = current.study_ids.includes(item.id);
-          return <li key={item.id}>{item.code} <button type="button" disabled={busy || (!current.is_active && !assigned)} onClick={() => void assignment("study", item, assigned)}>{assigned ? "撤销" : "授权"}</button></li>;
+          return <li key={item.id}><span className="main"><strong>{item.code}</strong><small>{assigned ? "已授权" : "未授权"}</small></span> <button type="button" className={assigned ? "btn-secondary btn-sm" : "btn-sm"} disabled={busy || (!current.is_active && !assigned)} onClick={() => void assignment("study", item, assigned)}>{assigned ? "撤销" : "授权"}</button></li>;
         })}</ul>
         <h3>编号对象权限</h3>
-        <ul>{scope.participants.map((item) => {
+        <ul className="list">{scope.participants.map((item) => {
           const assigned = current.participant_ids.includes(item.id);
-          return <li key={item.id}>{item.code} <button type="button" disabled={busy || (!assigned && (!current.is_active || !current.study_ids.includes(item.study_id ?? "")))} onClick={() => void assignment("participant", item, assigned)}>{assigned ? "撤销" : "授权"}</button></li>;
+          return <li key={item.id}><span className="main"><strong>{item.code}</strong><small>{assigned ? "已授权" : "未授权"}</small></span> <button type="button" className={assigned ? "btn-secondary btn-sm" : "btn-sm"} disabled={busy || (!assigned && (!current.is_active || !current.study_ids.includes(item.study_id ?? "")))} onClick={() => void assignment("participant", item, assigned)}>{assigned ? "撤销" : "授权"}</button></li>;
         })}</ul>
       </> : <p>暂无可管理的工作人员。</p>}
       {message ? <p role="status">{message}</p> : null}

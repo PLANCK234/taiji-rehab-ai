@@ -11,6 +11,7 @@
 | AI 下一阶段 | [AI视频辅助评估方案](product/AI_VIDEO_ASSESSMENT_PROPOSAL.md) | 手机视频、人体骨架、AI初评、人工审核与开发拆分（提案） |
 | 临床AI新授权 | [待开发计划](product/CLINICAL_AI_DEVELOPMENT_BACKLOG.md) / [伦理证据](evidence/CKLL-20260904.md) | 分级/剂量禁忌、AI自动方案、专家调参、训练结局回归及准确率评测展示；开发已授权 |
 | AI 已实现验证 | [姿态验证目标](testing/AI_POSE_VALIDATION.md) | 真实模型→关节指标→PostgreSQL→人工观察复核；合成样例，不含临床评分效度 |
+| 太极姿态算法第三轮 | [教练样本第三轮算法](testing/POSE_COACH_ROUND3.md) | 冻结基线、左右连续性校验、保峰滤波、候选指标/事件与人工标注任务；单人技术可行性，准确性未验证 |
 | 坐站测量 | [算法验证](testing/SPPB_MEASURE_VALIDATION.md) / [持久化复核](testing/SPPB_SERVICE_VALIDATION.md) / [网页操作](testing/SPPB_UI_VALIDATION.md) | AI候选计时、独立人工计时与分页历史；未接入量表分级 |
 | 依赖补丁 | [Next补丁验证](testing/DEPENDENCY_PATCH_VALIDATION.md) | 固定修复版本、审计快照与识别链路回归 |
 | Demo | [DEMO-V2 用户流程](product/DEMO_USER_FLOW.md) / [双端演示操作](product/PATIENT_DEMO_WALKTHROUGH.md) / [姿态技术原型](product/POSE_PROTOTYPE.md) / [合成视频核对契约](product/SYNTHETIC_VIDEO_REVIEW_CONTRACT.md) | 独立合成演示、患者视频待实现边界与本地姿态可行性 |
@@ -29,3 +30,5 @@
 | 归档 | [状态历史](archive/STATUS_HISTORY.md) / [S6-01 验收](archive/testing/S6-01-VERIFICATION.md) | 旧的逐任务验证日志，仅供追溯 |
 
 **更新要求**：每次涉及公开行为/数据变更同步改 PRD、API、数据字典、验收与追踪；规则优化改模型文档与研究标签定义。所有文档均为实施设计草案，未代表获批医学方案。
+
+临床 AI 已实施入口及算法：[工作台操作](product/CLINICAL_AI_WORKBENCH.md) / [68～71工程验收](testing/CLINICAL_AI_VALIDATION.md)。

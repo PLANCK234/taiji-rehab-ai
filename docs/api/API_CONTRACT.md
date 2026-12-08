@@ -1,5 +1,18 @@
 # REST API contract (proposed /api/v1)
 
+## 小程序 Bearer 令牌与聚合接口（DEMO-V2-86，ADR-0032）
+
+| 路径 | 行为 |
+|---|---|
+| POST `/api/v1/auth/token` | `{email,password}`；Argon2 校验，与 `/auth/login` 共用限流键（15 分钟 5 次失败后 429）；返回 `{access_token(tja_…), token_type:"bearer", expires_in:3600, refresh_token(tjr_…), refresh_expires_in:1209600, user}`。不设 Cookie，不检查 Origin。审计 `token_issue`。 |
+| POST `/api/v1/auth/token/refresh` | `{refresh_token}`；行锁后轮换，返回新的一对（同一 family）。已轮换的 refresh 再次出现 → 撤销整个 family 并 401（审计 `token_refresh/reuse_detected`）；过期/撤销/未知/账号停用 → 401 + `WWW-Authenticate: Bearer`。 |
+| POST `/api/v1/auth/token/revoke` | `{refresh_token}`；撤销其 family；未知令牌同样 204。 |
+| 任意受保护路由 + `Authorization: Bearer <access>` | 与 Cookie 会话二选一：带此头只按 Bearer 校验，失败 401，不回退 Cookie。Bearer 写请求**免** `X-CSRF-Token`/Origin，仍需 `Idempotency-Key`、角色、对象范围与模拟同意。`POST /auth/logout` 携 Bearer 时撤销该 family。 |
+| GET `/api/v1/me/overview` | Demo 限定。患者：`{kind:"patient", study_code, consent_current, publication, clinical_plan_state, clinical_plan, teaching_video:{available,status}, feedback_state:no_task|not_recorded|recorded, latest_report, recent:{window_days,reports,performed}}`；READ_ROLES 工作人员：`{kind:"staff", role, participants:[{id,study_code,grade,grade_rule_version,run_status,run_started_at}]}`；其他角色 403。一次授权、一行 `read/overview` 审计；未知为 null，不计算完成率。 |
+
+`/patient/reports` 写入新增可选 `rpe`（整数 6–20）与 `difficulty`（`too_easy|suitable|too_hard`），仅 `activity_state=performed` 时允许，省略即未知；响应同名字段可为 null。
+
+
 ## 坐站测量接口（DEMO-V2-64）
 
 | 方法/路径 | 合同 |
@@ -201,6 +214,24 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 
 此前“四步未关联任务”的描述仅对应旧检查点。现沿用团队0016/0017的 `publication_version` / `pose_summary` 与0018医护复核合同，无新增后端端点或字段。关联和摘要均需主动确认；发布版改变后旧摘要失效、关联需重选。请求体实际改变时更换幂等键，未改内容的失败重试保持原键，包括暂去更正其他记录再返回。摄像头位于第三步，切步/标签隐藏/页面退出释放；计数不代表训练完成、评分或安全结论。
 
+## 临床 AI 工作台增量（0025，2026-11-26）
+
+所有路径带 `/api/v1`。研究及对象权限由服务端验证；写请求要求会话、CSRF 和 Idempotency-Key。编辑参数/变更/训练/评测限 clinician、clinical_approver，research_assistant 可按对象生成决策。当前只允许 SYN 对象并在写入/患者读取时检查当前合成同意。
+
+| 接口 | 行为 |
+|---|---|
+| GET /studies/{id}/clinical-ai | 参数历史、实验摘要、当前策略、变更 revision；摘要无原始对象快照 |
+| POST /studies/{id}/clinical-policies | expected_revision/config/reason；追加不可变版本，草稿允许null，409防止旧版本覆盖 |
+| POST /studies/{id}/clinical-changes | expected_revision/operation/reason，policy_id/decision_id/experiment_id恰一；策略/模型activate，方案/评测publish，withdraw追加撤回 |
+| GET/POST /participants/{id}/clinical-decisions | 读取历史/生成；policy_id + 确认assessment_revision_id或pose_analysis_id恰一、flags三态、可选experiment_id、model_mode默认shadow或rank |
+| POST /clinical-decisions/{id}/overrides | template_code、完整doses数值字典、reason；仅限当前策略允许的模板及边界，追加人工子记录并发布 |
+| POST /studies/{id}/clinical-models | pairs基线/复评revision，可选decision_id/training_session_id；horizon_days必填，tolerance_days/seed/alpha/split；冻结DB来源并训练，至少3对象 |
+| POST /studies/{id}/clinical-evaluations | title/reference_method/items；每对象一次独立参考：decision_id+grade，measurement_id+seconds，或decision_id+template_code+doses（unit/value）；一报告一任务，支持scenario |
+| GET /clinical-experiments/{id} | 冻结输入与完整版本；逐对象再次校验权限 |
+| GET /studies/{id}/clinical-performance | 只读已发布报告及实际指标，无预设准确率 |
+| GET /patient/clinical-plan | 仅绑定本人当前有效发布快照；撤回/过期来源返回plan:null，读取失败不能解释为无方案 |
+
+创建返回201；越权403、旧版本/状态409、配置/来源/时窗或独立参考错误422。Study→Participant锁顺序使版本与发布串行。策略或模型失效、原评估被更正时不再向患者提供旧卡；新评估未知/冲突追加withdraw。幂等重放不新增决策；客户端完整操作成功后的新操作改用新键。完整模型及严格JSON schema见 `backend/openapi.json` 和[工作台](../product/CLINICAL_AI_WORKBENCH.md)。
 ## DEMO-V2-72 客户端步骤衔接
 
 不增加API/字段/迁移：本机教学ended与明确跳过仅更新当前页步骤，受保护媒体路由逐次权限不变。未写入“已观看”“已完成”“训练已开始”等服务器状态；片段结束不意味着任务或临床准备合格。

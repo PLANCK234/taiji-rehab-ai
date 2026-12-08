@@ -1,6 +1,7 @@
 """S2-01 synthetic manual total, missingness, revisions and scope."""
 
 import uuid
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,6 +26,7 @@ from app.models import (
     StudyAssignment,
     TrainingSession,
     User,
+    utc_now,
 )
 from app.security import password_hash
 
@@ -456,7 +458,9 @@ def test_demo_grade_plan_run_feedback_and_refresh(assessment_api) -> None:
     login(client)
     participant = ids["assigned"]
     plan_path = f"/api/v1/participants/{participant}/demo-plan"
-    assert client.get(plan_path).json()["grade"] is None
+    empty_plan = client.get(plan_path).json()
+    assert empty_plan["grade"] is None
+    assert empty_plan["recent_runs"] == {"window_days": 7, "started": 0, "completed": 0}
     assert (
         client.post(
             f"/api/v1/participants/{participant}/demo-runs",
@@ -573,6 +577,11 @@ def test_demo_grade_plan_run_feedback_and_refresh(assessment_api) -> None:
         == "completed"
     )
     assert client.get(f"/api/v1/demo-runs/{run_id}").json()["status"] == "completed"
+    assert client.get(plan_path).json()["recent_runs"] == {
+        "window_days": 7,
+        "started": 1,
+        "completed": 1,
+    }
     with Session(engine) as db:
         assert len(db.scalars(select(DemoGradeResult)).all()) == 1
         assert len(db.scalars(select(DemoRun)).all()) == 1
@@ -616,6 +625,21 @@ def test_demo_grade_plan_run_feedback_and_refresh(assessment_api) -> None:
             db.get(TrainingSession, uuid.UUID(stopped.json()["training_session_id"])).actual_minutes
             is None
         )
+    assert client.get(plan_path).json()["recent_runs"] == {
+        "window_days": 7,
+        "started": 2,
+        "completed": 1,
+    }
+    with Session(engine) as db:
+        old = db.get(DemoRun, uuid.UUID(run_id))
+        old.started_at = utc_now() - timedelta(days=8)
+        db.commit()
+    # Runs older than the trailing window drop out; nothing is inferred for missing days.
+    assert client.get(plan_path).json()["recent_runs"] == {
+        "window_days": 7,
+        "started": 1,
+        "completed": 0,
+    }
     login(client, "assistant")
     assert client.get(plan_path).status_code == 200
     login(client, "analyst")

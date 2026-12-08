@@ -41,7 +41,7 @@ def main() -> int:
 
     link_pattern = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
     for markdown in ROOT.rglob("*.md"):
-        if any(part in {"node_modules", ".next", ".venv"} for part in markdown.parts):
+        if any(part in {"node_modules", ".next", ".venv", ".claude", "mywork", "private-data", "exports"} for part in markdown.parts):
             continue
         content = markdown.read_text(encoding="utf-8")
         for target in link_pattern.findall(content):

@@ -1,0 +1,96 @@
+<view class="page">
+  <view class="demo-banner">合成数据演示 · 内容不是临床处方</view>
+
+  <!-- Loading skeleton -->
+  <view wx:if="{{state === 'loading'}}" aria-label="正在加载">
+    <view class="skeleton skeleton-hero"></view>
+    <view class="skeleton skeleton-line"></view>
+    <view class="skeleton skeleton-line"></view>
+  </view>
+
+  <!-- Error with retry -->
+  <tj-card wx:elif="{{state === 'error'}}">
+    <tj-empty-state tone="error" title="加载失败" description="{{errorMessage}}" action-text="重新加载" bind:action="onRetry" />
+  </tj-card>
+
+  <!-- Patient -->
+  <block wx:elif="{{state === 'patient'}}">
+    <view class="row between today__head">
+      <view>
+        <view class="title-xl">今日太极训练</view>
+        <view class="muted">演示编号 {{studyCode}}{{refreshing ? ' · 正在更新…' : ''}}</view>
+      </view>
+    </view>
+
+    <tj-card tone="hero">
+      <view class="row between">
+        <view class="row gap">
+          <tj-grade-seal grade="{{grade}}" />
+          <tj-chip text="{{gradeLabel}}" tone="{{grade ? 'solid' : 'gray'}}" />
+        </view>
+        <button class="btn btn-secondary today__retest" hover-class="pressed" bindtap="onRetest">重新测试</button>
+      </view>
+      <view class="title-l section-gap">{{title}}</view>
+      <view class="text-2 today__desc">{{description}}</view>
+      <view class="row gap section-gap">
+        <tj-stat-tile wx:for="{{stats}}" wx:key="label" value="{{item.value}}" label="{{item.label}}" unknown="{{item.unknown}}" />
+      </view>
+      <button class="btn btn-primary btn-block btn-l section-gap" hover-class="pressed" disabled="{{!canStart}}" bindtap="onStart">开始跟练</button>
+      <view wx:if="{{!canStart}}" class="muted today__hint">医护人员发布动作后即可开始跟练</view>
+    </tj-card>
+
+    <view class="section-gap">
+      <tj-flow-steps current="{{flowCurrent}}" />
+    </view>
+
+    <tj-card class="section-gap" title="今日动作组合" subtitle="{{videoText}}">
+      <view wx:if="{{items.length === 0}}">
+        <tj-empty-state title="暂无已发布动作" description="医护人员发布训练任务后会显示在这里" />
+      </view>
+      <view wx:for="{{items}}" wx:key="id" class="today__item row" hover-class="pressed-row" data-id="{{item.id}}" bindtap="onOpenAction">
+        <view class="today__index">{{item.index}}</view>
+        <view class="today__item-body">
+          <view class="title-m">{{item.name}}</view>
+          <view class="muted">{{item.category}}</view>
+        </view>
+        <text class="today__arrow">›</text>
+      </view>
+      <button class="btn btn-ghost btn-block section-gap" hover-class="pressed" bindtap="onOpenLibrary">
+        {{moreCount > 0 ? '查看全部动作（另有 ' + moreCount + ' 个）' : '查看完整处方与动作库'}}
+      </button>
+    </tj-card>
+
+    <tj-card class="section-gap" title="训练打卡">
+      <view class="row between">
+        <text class="text-2">{{feedbackText}}</text>
+        <tj-chip text="{{feedbackState === 'recorded' ? '已记录' : feedbackState === 'not_recorded' ? '待记录' : '无任务'}}" tone="{{feedbackState === 'recorded' ? 'green' : feedbackState === 'not_recorded' ? 'amber' : 'gray'}}" />
+      </view>
+      <button class="btn btn-secondary btn-block section-gap" hover-class="pressed" bindtap="onRecord">记录训练情况</button>
+    </tj-card>
+  </block>
+
+  <!-- Staff: read-only -->
+  <block wx:elif="{{state === 'staff'}}">
+    <view class="title-xl">今日对象</view>
+    <view class="muted today__staff-note">只读视图 · 录入、发布与复核请在 Web 工作台完成{{refreshing ? ' · 正在更新…' : ''}}</view>
+    <tj-card wx:if="{{rows.length === 0}}">
+      <tj-empty-state title="暂无分配的对象" description="请在 Web 工作台确认研究与对象分配" action-text="刷新" bind:action="onRetry" />
+    </tj-card>
+    <view wx:for="{{rows}}" wx:key="id" class="today__staff-row" hover-class="pressed" data-id="{{item.id}}" bindtap="onToggleRow">
+      <view class="row between">
+        <view class="row gap">
+          <tj-grade-seal grade="{{item.grade}}" />
+          <view>
+            <view class="title-m">{{item.studyCode}}</view>
+            <view class="muted">Demo 等级：{{item.gradeLabel}}</view>
+          </view>
+        </view>
+        <tj-chip text="{{item.runText}}" tone="{{item.runTone}}" />
+      </view>
+      <view wx:if="{{expandedId === item.id}}" class="today__staff-detail">
+        <view class="muted">规则版本：{{item.ruleVersion}}</view>
+        <view class="muted">最近训练开始：{{item.runStarted}}</view>
+      </view>
+    </view>
+  </block>
+</view>

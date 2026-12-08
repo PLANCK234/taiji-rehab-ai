@@ -10,8 +10,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.bearer import lookup_access, revoke_family
 from app.db import get_db
 from app.models import (
+    ApiToken,
     AuditEvent,
     LoginSession,
     Participant,
@@ -43,8 +45,15 @@ READ_ROLES = {"clinician", "clinical_approver", "research_assistant"}
 
 @dataclass(frozen=True)
 class AuthContext:
+    """Exactly one credential source: a cookie session or a Bearer access token."""
+
     user: User
-    login_session: LoginSession
+    login_session: LoginSession | None = None
+    api_token: ApiToken | None = None
+
+    @property
+    def is_bearer(self) -> bool:
+        return self.api_token is not None
 
 
 def audit(
@@ -67,6 +76,20 @@ def audit(
 
 
 def current_auth(request: Request, db: Session = Depends(get_db)) -> AuthContext:
+    header = request.headers.get("authorization")
+    if header is not None:
+        # An Authorization header is authoritative: never fall back to the ambient cookie.
+        scheme, _, value = header.partition(" ")
+        token = value.strip()
+        found = lookup_access(db, token) if scheme.lower() == "bearer" and token else None
+        if found is None:
+            raise HTTPException(
+                status_code=401,
+                detail="authentication required",
+                headers={"WWW-Authenticate": 'Bearer error="invalid_token"'},
+            )
+        api_token, user = found
+        return AuthContext(user=user, api_token=api_token)
     result = lookup_session(db, request.cookies.get(session_cookie_name()))
     if result is None:
         raise HTTPException(status_code=401, detail="authentication required")
@@ -110,8 +133,12 @@ def require_csrf(
     resource_type: str,
     resource_id: uuid.UUID | None = None,
 ) -> None:
+    if auth.is_bearer:
+        # Bearer credentials are never attached ambiently by a browser, so a cross-site
+        # page cannot forge them; Origin/CSRF checks apply to cookie sessions only.
+        return
     check_origin(request)
-    if not valid_csrf(
+    if auth.login_session is None or not valid_csrf(
         auth.login_session,
         request.headers.get("x-csrf-token"),
         request.cookies.get(csrf_cookie_name()),
@@ -170,8 +197,12 @@ def logout(
     db: Session = Depends(get_db),
 ) -> None:
     require_csrf(request, auth, db, "logout", "session")
-    auth.login_session.revoked_at = datetime.now(timezone.utc)
-    audit(db, "logout", "session", "allowed", actor_id=auth.user.id)
+    if auth.api_token is not None:
+        revoke_family(db, auth.api_token.family_id)
+        audit(db, "token_revoke", "api_token", "allowed", actor_id=auth.user.id)
+    else:
+        auth.login_session.revoked_at = datetime.now(timezone.utc)
+        audit(db, "logout", "session", "allowed", actor_id=auth.user.id)
     db.commit()
     response.delete_cookie(session_cookie_name(), path="/")
     response.delete_cookie(csrf_cookie_name(), path="/")

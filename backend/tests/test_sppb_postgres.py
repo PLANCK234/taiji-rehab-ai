@@ -191,7 +191,7 @@ def test_populated_0023_upgrade_and_0024_evidence_rollback_guard():
         assert "SPPB measurement evidence exists; downgrade refused" in refused.stderr
         with engine.connect() as connection:
             assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-                "0024_sppb_measurements"
+                "0026_api_bearer_tokens"
             )
             assert connection.scalar(text("SELECT count(*) FROM sppb_reviews")) == 1
             assert connection.scalar(text("SELECT count(*) FROM pose_analyses")) == 1

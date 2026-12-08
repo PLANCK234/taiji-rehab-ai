@@ -1,0 +1,7 @@
+.tj-flow { display: flex; justify-content: space-between; padding: 8rpx 4rpx; }
+.tj-flow__item { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; }
+.tj-flow__dot { width: 52rpx; height: 52rpx; border-radius: 50%; background: #e3e8f0; color: var(--ink-3); font-size: 26rpx; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.tj-flow__label { margin-top: 8rpx; font-size: 24rpx; color: var(--ink-3); }
+.done .tj-flow__dot { background: var(--green-soft); color: var(--green); }
+.current .tj-flow__dot { background: var(--primary); color: #fff; }
+.current .tj-flow__label { color: var(--primary); font-weight: 600; }

@@ -1,0 +1,38 @@
+<view class="page">
+  <tj-card tone="hero">
+    <view class="row gap">
+      <view class="mine__avatar">太极</view>
+      <view>
+        <view class="title-m">{{email}}</view>
+        <view class="muted">{{roleText}}</view>
+      </view>
+    </view>
+  </tj-card>
+
+  <tj-card class="section-gap">
+    <view class="mine__row row between" hover-class="pressed-row" bindtap="onOpenPrivacy">
+      <text>隐私说明</text><text class="muted">›</text>
+    </view>
+    <view class="mine__row row between">
+      <text>数据性质</text><text class="muted">合成数据演示</text>
+    </view>
+  </tj-card>
+
+  <tj-card class="section-gap" title="接口地址（开发调试）" subtitle="真机预览需填写电脑的局域网地址；正式版须使用备案 HTTPS 域名">
+    <input class="input" value="{{apiDraft}}" placeholder="http://192.168.x.x:8000" bindinput="onApiInput" />
+    <view class="muted mine__current">当前：{{apiBase}}</view>
+    <button class="btn btn-secondary btn-block section-gap" hover-class="pressed" bindtap="onSaveApi">保存地址</button>
+  </tj-card>
+
+  <view class="section-gap">
+    <view wx:if="{{confirmLogout}}" class="mine__confirm" role="alertdialog">
+      <view class="title-m">确定退出登录？</view>
+      <view class="muted">退出后本机登录凭证将被清除，需要重新输入密码。</view>
+      <view class="row gap section-gap">
+        <button class="btn btn-ghost mine__half" hover-class="pressed" disabled="{{loggingOut}}" bindtap="onCancelLogout">取消</button>
+        <button class="btn btn-danger mine__half" hover-class="pressed" loading="{{loggingOut}}" disabled="{{loggingOut}}" bindtap="onConfirmLogout">确认退出</button>
+      </view>
+    </view>
+    <button wx:else class="btn btn-ghost btn-block mine__logout" hover-class="pressed" bindtap="onAskLogout">退出登录</button>
+  </view>
+</view>

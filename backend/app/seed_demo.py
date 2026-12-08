@@ -5,18 +5,17 @@ import os
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.bearer import revoke_user_credentials
 from app.db import get_engine
 from app.models import (
     AuditEvent,
     DemoPatientBinding,
-    LoginSession,
     Participant,
     ParticipantAssignment,
     Study,
     StudyAssignment,
     SyntheticStaffChange,
     User,
-    utc_now,
 )
 from app.runtime import demo_enabled
 from app.security import password_hash
@@ -40,8 +39,10 @@ def main() -> None:
         raise RuntimeError("demo seed is restricted to synthetic local mode")
     password = os.environ.get("DEMO_PASSWORD", "")
     reset_password = os.environ.get("RESET_DEMO_PASSWORD") == "true"
-    if len(password) < 12:
-        raise RuntimeError("set DEMO_PASSWORD to a local-only value of at least 12 characters")
+    # The seed only ever runs in synthetic local mode (checked above), so any non-empty
+    # local password is accepted for convenience; shared environments never run it.
+    if not password.strip():
+        raise RuntimeError("set DEMO_PASSWORD to a local-only value")
     with Session(get_engine()) as db, db.begin():
         studies = {}
         for code in ("SYN-STUDY-A", "SYN-STUDY-B"):
@@ -75,14 +76,7 @@ def main() -> None:
                         "existing demo account password differs; set RESET_DEMO_PASSWORD=true"
                     )
                 row.password_hash = password_hash.hash(password)
-                active_sessions = db.scalars(
-                    select(LoginSession).where(
-                        LoginSession.user_id == row.id,
-                        LoginSession.revoked_at.is_(None),
-                    )
-                ).all()
-                for login_session in active_sessions:
-                    login_session.revoked_at = utc_now()
+                revoke_user_credentials(db, row.id)
                 db.add(
                     AuditEvent(
                         actor_id=None,

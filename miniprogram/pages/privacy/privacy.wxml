@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="title-xl">隐私说明（演示版）</view>
+  <view class="muted privacy__sub">正式上线前将由研究机构按《小程序用户隐私保护指引》补充完善并经审批。</view>
+
+  <tj-card class="section-gap" title="当前环境">
+    <view class="text-2">本小程序目前只用于研究演示，账号与数据均为合成测试数据，不应录入真实姓名、身份证号、电话或其他可识别个人身份的信息。</view>
+  </tj-card>
+
+  <tj-card class="section-gap" title="我们处理的信息">
+    <view class="text-2">· 研究分配的登录账号（邮箱）及登录凭证（仅保存在本机，服务器只保存其散列值）。</view>
+    <view class="text-2">· 你主动提交的训练记录：是否完成、训练时长、主观用力程度（RPE）、难度感受与不适说明。</view>
+    <view class="text-2">· 不调用摄像头、麦克风、位置、通讯录或微信头像昵称；不上传视频或照片。</view>
+  </tj-card>
+
+  <tj-card class="section-gap" title="用途与边界">
+    <view class="text-2">信息仅用于研究流程演示和研究人员查看本人记录。小程序显示的内容不是临床处方或医疗诊断；如有不适请立即停止训练并联系医护人员。</view>
+  </tj-card>
+
+  <tj-card class="section-gap" title="你的选择">
+    <view class="text-2">可随时在“我的”页面退出登录以清除本机凭证。查询、更正或撤回研究同意，请联系研究人员。</view>
+  </tj-card>
+
+  <button class="btn btn-secondary btn-block section-gap" hover-class="pressed" bindtap="onBack">我知道了</button>
+</view>

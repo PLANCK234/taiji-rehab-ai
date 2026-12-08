@@ -93,3 +93,9 @@ REAL-01F4 扩展：`record_type=synthetic_consent_record` 逐条导出模拟决�
 ## A-02 复核字段
 
 `demo_patient_report_reviews.report_revision_id`：复核所针对的精确患者反馈修订；发布版本由源反馈确定。`review_no`：该修订下递增序号。`result`：reviewed=人工已核对、unable=人工无法判定，均非临床结论。`note`：必填合成核对依据/无法判定原因/追加变化说明，1–500 字，排除既有 CSV。`recorded_by`：工作人员 UUID；`recorded_at`：服务端 UTC。无复核行=该版待复核；读取失败=未知，不作待复核或通过。
+
+## 临床 AI 字典（0025）
+
+参数 `origin`=SIMULATION/EXPERT_CONFIGURED，`mode`=automatic/staff_confirmation，`score_type`=sppb_total/taiji_quality；stage为配置文字或null；dose保留unit/lower/upper/value，单位minutes/seconds/degrees/degrees_per_second/repetitions/per_week；flags严格true/false/null，未知不当作false。评分源ID、规则证据与AI/人工证据分存。
+
+训练 `features`=[baseline_sppb,planned_minutes]，缺值null，训练集均值/尺度及缺失指示保留；target=复评减基线SPPB，horizon_days/tolerance_days显式，实际actual_minutes独立且不用于先前预测。split=grouped/grouped_temporal；seed/alpha/initial_weights/weights/metrics/snapshot_sha256/model_sha256保留。评测task=grading/timing/plan；n为全部独立对象数，assessable为非未知预测数，准确率分母为后者；dose_errors逐项目/单位统计，单位不兼容不能当作零误差。所有运行marker=DEMO_ONLY，synthetic_only与真实表现区别保留。

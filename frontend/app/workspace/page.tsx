@@ -28,11 +28,11 @@ export default async function WorkspacePage() {
   const active = Object.values(plans).filter(plan => plan?.current_run).length;
 
   return <AppShell user={user}>
-    <PageHeader eyebrow="Workspace" title="研究工作台"
+    <PageHeader eyebrow="工作人员首页" title="研究工作台"
       sub={<><p style={{ margin: 0 }}>当前账号：{user.email}（{roleLabel(user.role)}）</p><p className="note" style={{ margin: 0 }}>从左侧选择编号对象继续工作，或在右侧快速建档。</p></>} />
-    {participants !== null && <div className="grid-3" style={{ marginBottom: 18 }}>
+    {participants !== null && <div className="grid-3 stat-row" style={{ marginBottom: 18 }}>
       <Stat label="已分配编号对象" value={participants.length} unit="人" />
-      <Stat label="已生成 Demo 分级" value={graded} unit="人" />
+      <Stat label="已生成演示分级" value={graded} unit="人" />
       <Stat label="训练进行中 / 待反馈" value={active} unit="人" />
     </div>}
     <div className="grid-main">
@@ -43,7 +43,7 @@ export default async function WorkspacePage() {
       </Card>
       <div className="stack">
         {can.write(user.role) && studies?.length ? <Card title="快速建档" id="create-heading"
-          sub="填写 SPPB 总分并勾选模拟同意，一步生成 Demo 分级与训练方案。">
+          sub="填写 SPPB 总分并勾选模拟同意，一步生成演示分级与训练方案。">
           <CreateParticipantForm studies={studies} canConfirm={can.confirm(user.role)} />
         </Card> : null}
         <Card title="已分配研究" id="studies-heading">
