@@ -5,11 +5,11 @@
 | 项目 | 当前状态 |
 |---|---|
 | Branch / HEAD | `feat/patient-continuous-flow`，基线main `992fb32`；最终提交以Git为准。 |
-| 最近独立任务 | DEMO-V2-76进行中：iPhone私网HTTPS入口已启动／电脑冒烟通过，已交给用户装证书；77任务视频关联与78联调材料继续推进。 |
+| 最近独立任务 | DEMO-V2-76进行中：iPhone私网HTTPS入口已启动／电脑冒烟通过，用户已确认装证书并登录成功；77／78工程及准备材料完成：210前端／构建／21隔离浏览器／1真实13片专项通过；用户确认iPhone预览、声音、大字及准备到结束分析正常。 |
 | 验证 | 本轮204项前端/lint/typecheck、生产构建与最终单独21项隔离浏览器通过，56b0efb功能代码10项远端CI通过，见[分析验证](testing/PATIENT-TRAINING-ANALYSIS.md)。74原186／构建／21浏览器基线保留。 |
 | 当前缺口 | 准备取景文字状态已接入；本机中文语音已接入；方向／画面占比提示已接入，设备流接续与训练后取景计数分析已接入；真实手机、动作评分及个体化建议待后续。 |
 | 临床与数据阻断 | 沿用团队伦理/开发授权和现有合成运行边界，不编造临床参数。旧数据库及新库已有记录保留。 |
-| 下一 Task ID | `DEMO-V2-76`等待iPhone实测，同时推进77任务素材关联与78接口联调材料；真实动作评分／临床建议仍需算法及规则来源。 |
+| 下一 Task ID | `DEMO-V2-76`继续iPhone摄像／语音等实测，77已验证，78材料完成，真实评分／建议待算法提供方；真实动作评分／临床建议仍需算法及规则来源。 |
 | 下一步文件 | `frontend/app/patient/`、`pose-lab/pose-camera.tsx`及相关测试；先核对73范围。 |
 | 未提交/推送 | 56b0efb功能检查点（含74/75及此前记录）已正常推送至PR #12，先前网络同步阻断已解除。状态恢复记录另提交，最终HEAD以Git为准；最新CI按本轮核验，不合并main。 |
 
@@ -36,4 +36,4 @@
 
 ## 本轮手机入口（2026-12-08）
 
-用户选择iPhone Safari／同一Wi-Fi。仅原合成项目新增mobile-gateway，私网IP上3443为HTTPS应用、3442仅准备页／证书；未改OS信任或防火墙。运行信息／证书在仓库外patient-mobile-20261208/connection.json，具体链接已通过本聊天提供。原3001／8001保留，backend仅APP_LOCAL_URL增加手机精确来源，4脚本测试与实际TLS登录／CSRF／Secure Cookie／HTTP隔离通过，反馈前后1条。真实手机结论待用户，见[清单](testing/PATIENT-MOBILE-UAT.md)。
+用户选择iPhone Safari／同一Wi-Fi。仅原合成项目新增mobile-gateway，私网IP上3443为HTTPS应用、3442仅准备页／证书；未改OS信任或防火墙。运行信息／证书在仓库外patient-mobile-20261208/connection.json，具体链接已通过本聊天提供。原3001／8001保留，backend仅APP_LOCAL_URL增加手机精确来源，4脚本测试与实际TLS登录／CSRF／Secure Cookie／HTTP隔离通过，反馈前后1条。用户确认iPhone安装信任证书并成功登录；用户确认摄像预览／中文声音／左右大字和准备至训练结束分析正常；其余真机异常／双端分支待测，见[清单](testing/PATIENT-MOBILE-UAT.md)。

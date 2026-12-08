@@ -346,3 +346,7 @@ training-analysis.tsx与样式展示计数和取景提示，TaskFeedback分离�
 ## DEMO-V2-76 / AT-PAT-16
 
 patient_mobile_gateway.py／4项安全回归、固定Caddy及仓库外证书；实际TLS登录200／匿名401／Origin与CSRF403／退出204，Cookie Secure且HTTP不发送、HTTP应用及私钥404。反馈条数保持，手机结论待用户；见[证据](operations/PATIENT-MOBILE-GATEWAY.md)与[ADR-0031](decisions/0031-lan-only-mobile-test-gateway.md)。
+
+| AT-PAT-17 | DEMO-V2-77 | 任务动作试播筛选与缺失／歧义 | teaching-action-links / teaching-player测试 | [验证](testing/PATIENT-TASK-VIDEOS.md) |
+
+DEMO-V2-78的接口缺口、待确认字段及双端检查表见[接入材料](product/PATIENT-AI-INTEGRATION.md)，不是已实现评分证据。

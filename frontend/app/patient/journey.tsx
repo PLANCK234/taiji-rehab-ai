@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./journey.module.css";
 import TeachingPlayer from "./teaching-player";
 import type { LocalTeachingVideo } from "./local-teaching";
+import type { TaskAction } from "./teaching-action-links";
 import CameraPreview from "./camera-preview";
 import { useLocalCamera } from "./use-local-camera";
 
@@ -16,13 +17,14 @@ const steps = [
   { name: "反馈", detail: "记录与回顾", title: "反馈 · 训练与不适记录" },
 ];
 
-export default function PatientJourney({ learning, feedback, training, framingEnabled = false, cameraScope, localVideos = [] }: {
+export default function PatientJourney({ learning, feedback, training, framingEnabled = false, cameraScope, taskActions = [], localVideos = [] }: {
   learning: ReactNode;
   framingEnabled?: boolean;
   cameraScope?: number;
   feedback: ReactNode | ((showPreparation: () => void) => ReactNode);
   training?: (active: boolean, showFeedback: () => void, prepared?: PreparedCamera, showPreparation?: () => void) => ReactNode;
   localVideos?: LocalTeachingVideo[];
+  taskActions?: TaskAction[];
 }) {
   const [current, setCurrent] = useState(0);
   const [advanceAfterTeaching, setAdvanceAfterTeaching] = useState(true);
@@ -82,7 +84,7 @@ export default function PatientJourney({ learning, feedback, training, framingEn
             onChange={(event) => setAdvanceAfterTeaching(event.target.checked)} /> 教学播放结束后自动进入准备</label>
           <p className="note">当前选中片段播放结束后进入准备；不自动连播其他素材，也不会自动打开摄像头或开始训练。</p>
         </> : <p className="note">当前没有可播放的本机教学视频，可跳过教学进入准备。</p>}
-        <TeachingPlayer videos={localVideos} active={current === 0}
+        <TeachingPlayer key={cameraScope} taskActions={taskActions} videos={localVideos} active={current === 0}
           onEnded={() => { if (current === 0 && advanceAfterTeaching) setCurrent(1); }} />{learning}</> : index === 1 ? <section>
         <h3>取景准备</h3>
         <ul className={styles.checklist}>

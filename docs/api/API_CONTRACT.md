@@ -224,3 +224,7 @@ REAL-01C1 Demo 合成子集：GET/POST `/api/v1/participants/{id}/manual-observa
 ## DEMO-V2-75 训练后取景结果
 
 无API或schema变化。明确结束的本机回调允许零采样用于说明数据不足；患者容器只向既有pose_summary传递整数合法且sample_count>0的计数，服务端约束保持。结果面板不自动提交／重算记录，不产生训练完成；只有既有保存响应成功才更新本页已保存状态。保存失败及重试沿用原CSRF／幂等契约。
+
+## 2026-12-08 任务试播关联与后续AI提案
+
+DEMO-V2-77只使用现有患者任务actions快照筛选本机试播；不改变video_status，不新增API或数据字段。DEMO-V2-78的[结果接入材料](../product/PATIENT-AI-INTEGRATION.md)为待确认提案，不能当作已可调用端点；现有pose_summary仍只接受三个计数。

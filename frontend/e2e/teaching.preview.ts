@@ -11,6 +11,8 @@ test("local teaching assets require login, play, seek and pause without training
   const player = page.locator('section[aria-labelledby="local-teaching-title"]');
   const writes: string[] = [];
   page.on("request", (request) => { if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method())) writes.push(request.url()); });
+  const allMaterials = player.getByRole("button", { name: "查看全部试用素材", exact: true });
+  if (await allMaterials.count()) await allMaterials.click();
   const options = page.getByRole("navigation", { name: "教学视频素材列表" }).getByRole("button");
   await expect(options).toHaveCount(13);
   // Use the real media ended event to verify same-page advancement without camera permission.

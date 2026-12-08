@@ -71,3 +71,5 @@ REAL-01 authorizes independent nonclinical engineering while Stage 3 clinical ru
 | 8 | pilot hardening, documentation and deployment | security/ethics approvals | restore drill and clinical UAT |
 
 Sprint tasks reside in `prompts/`. For each stage write code + migrations + tests + updated docs. Small exploratory dataset may mean Sprint 7 delivers only reproducible statistical analysis, not a model with demonstrated clinical utility.
+
+2026-12-08后续：76已获用户确认iPhone登录成功，操作逐项待验；77任务素材试播筛选；78[AI结果接入与双端检查表](product/PATIENT-AI-INTEGRATION.md)先准备契约，实际评分与建议等待版本化提供方。

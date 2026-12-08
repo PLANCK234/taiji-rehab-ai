@@ -300,6 +300,6 @@ C-01 患者端合成联调已在隔离 Chromium 验证入口门禁、预览和�
 | DEMO-V2-73 | 准备阶段入镜检测与节制的语音引导 | 72；现有姿态模型与手机方向约定 | IN_PROGRESS | 文字和本机语音已实现，用户确认声音正常；第三阶段具体方向／占比提示与镜像约定已接入，最终验证见[具体引导](testing/PREPARATION-GUIDANCE.md)。用户确认声音／方向正常；追加左右大字显示，站远可读性与目标手机待实测。不把检测缺失推断为动作低分。 |
 | DEMO-V2-74 | 准备至训练预览接续及资源释放 | 72/73工程能力；已有发布训练入口 | DONE | AT-PAT-14：同流一次申请、保留镜像、显式开始、样本隔离及离开释放；186前端／生产构建／最终21隔离浏览器通过，3001已部署。此前GitHub同步阻断已恢复，功能检查点e6311a7已随56b0efb推送至PR #12；最新CI另核验。手机体验另验，见[验证](testing/PATIENT-CAMERA-HANDOFF.md)。 |
 | DEMO-V2-75 | 训练后取景分析、明确缺失及反馈保存状态 | 74本机工程／已有三计数摘要 | DONE | 本地工程完成：204前端/lint/typecheck、生产构建、最终单独21浏览器通过；零／非法不提交、草稿与保存状态保留。已随56b0efb与74一起同步至PR #12，最新CI另核验，见[验证](testing/PATIENT-TRAINING-ANALYSIS.md)。 |
-| DEMO-V2-76 | iPhone局域网HTTPS入口与真机验收 | 74/75本机工程；用户同Wi-Fi iPhone | IN_PROGRESS | 4脚本单测／实际TLS登录CSRF及HTTP隔离通过，电脑入口及反馈条数保持；已给用户安装链接，手机结果待确认，见[说明](operations/PATIENT-MOBILE-GATEWAY.md)／[清单](testing/PATIENT-MOBILE-UAT.md)。 |
-| DEMO-V2-77 | 任务动作与本机教学试播关联、训练上下文 | 已发布动作编码／现有13片本机素材 | NOT_STARTED | 唯一映射可试播，缺失／歧义明确保留；正式视频审核状态不变。 |
-| DEMO-V2-78 | AI结果接口与双端联调准备材料 | 已有患者反馈／取景计数；评分方接口约定 | NOT_STARTED | 整理现有接口与缺口、建议版本／无法评估契约、联调检查表；真实评分由算法方提供。 |
+| DEMO-V2-76 | iPhone局域网HTTPS入口与真机验收 | 74/75本机工程；用户同Wi-Fi iPhone | IN_PROGRESS | 4脚本单测／实际TLS登录CSRF及HTTP隔离通过，电脑入口及反馈条数保持；用户确认iPhone安装信任并登录成功，摄像／中文语音／左右大字及准备→训练结束分析由用户确认正常，其余异常／双端分支待测，见[说明](operations/PATIENT-MOBILE-GATEWAY.md)／[清单](testing/PATIENT-MOBILE-UAT.md)。 |
+| DEMO-V2-77 | 任务动作与本机教学试播关联、训练上下文 | 已发布动作编码／现有13片本机素材 | DONE | 11个明确对应试播、缺失／单鞭歧义保留；210前端、生产构建、21隔离浏览器及1真实13片专项通过；正式视频审核不变，见[验证](testing/PATIENT-TASK-VIDEOS.md)。 |
+| DEMO-V2-78 | AI结果接口与双端联调准备材料 | 已有患者反馈／取景计数；评分方接口约定 | DONE | 已完成[接口与联调准备材料](product/PATIENT-AI-INTEGRATION.md)：现有能力／缺口、待确认结果与建议版本、无法评估状态及J01–J07。仅材料完成，实际评分／建议接入仍待提供方。 |
