@@ -4,13 +4,13 @@
 
 | 项目 | 状态 |
 |---|---|
-| Branch / HEAD | 审计工作树分支，基于 `feat/human-ui-miniprogram-pose` @ `bc6bbd8`；以 `git log -1` 为准。**落后 `origin/main` 27 个提交**（PR #12，DEMO-V2-72～83），尚未合并 |
-| 最近独立任务 | DEMO-V2-84 DONE：缺口审计与加固，见[审计](testing/GAP_AUDIT_2026-12-08.md)。DEMO-V2-68～71 最终全量联测已实际执行并通过，标记 DONE（工程/合成） |
-| 验证 | 后端 Ruff，pytest 145 passed / 9 skipped；一次性 PG 0001→0025 升/check/降/升及 10 passed；ml 14 passed；前端 lint/typecheck/152 tests/39 files；生产构建通过；完整真实 Chrome 26 passed（修复前基线 `bc6bbd8`）；`check_handoff.py` 通过 |
-| 当前缺口 | 回执缺失的同类路径（cycles/manual_observations/sppb/pose_api）、列表分页、422 安全详情策略、计时参考方法（Q-14）；66 三维对照；独立人体精度/实体手机；小程序 |
-| 临床与数据阻断 | 无笼统伦理阻断（CKLL-20260904 + 用户授权）；具体临床数值待专家配置，软件不预填。运行数据仍合成；真实数据接入/部署范围未变 |
-| 下一 Task ID | `DEMO-V2-85`：合并 `origin/main` 进本分支并在合并后 HEAD 上重跑 CI（需集成者授权） |
-| 下一步文件 | `backend/app/cycles_api.py`、`manual_observations.py`（回执缺失保护）；列表接口分页契约 + `frontend/lib/*`；`backend/app/main.py` 错误详情策略 |
-| 未提交/推送 | 本轮提交仅在本地审计分支，未推送、未合并。未新增迁移。并行工作区（姿态、鉴权/小程序、视觉）的文件未改动 |
+| Branch / HEAD | `feat/human-ui-miniprogram-pose`，已合入 main `720cce2`（PR #12）；以 `git log -1` 为准，经 PR 合并到 main |
+| 最近独立任务 | DEMO-V2-84 缺口审计与加固；86 微信小程序首版 + Bearer 令牌（ADR-0032）；87 明亮医疗蓝改版与点击反馈；88 太极姿态第三轮算法（见[报告](testing/POSE_COACH_ROUND3.md)） |
+| 验证 | 见 [STATUS](STATUS.md)“最近验证”；远端 CI 以 PR 最新提交为准 |
+| 当前缺口 | 姿态第三轮人工真值（89）；后端 `pose-geometry-v4`（90，依赖 89）；小程序真机与上线资质；列表分页与其余写接口回执保护（见[缺口审计](testing/GAP_AUDIT_2026-12-08.md)） |
+| 临床与数据阻断 | 无笼统伦理阻断（CKLL-20260904 + 用户授权）；具体临床数值由专家配置，软件不预填；运行数据仍合成 |
+| 下一 Task ID | `DEMO-V2-89`：两位标注员按[第三轮报告](testing/POSE_COACH_ROUND3.md)的模板标注左右身份、事件与参考角，然后用已实现的匹配器评估 |
+| 下一步文件 | `ml/taichi_pose/`、`frontend/app/participants/[id]/pose-lab/pose-analysis.ts`、`miniprogram/`、`docs/OPEN_QUESTIONS.md`（Q-MP-01…04） |
+| 未提交/推送 | 私有资料（`mywork/`、`private-data/`、根目录伦理 PDF）已加入 `.gitignore`，永不提交。本机 `.env` 演示密码为本机自定，不进仓库 |
 
-上一检查点（DEMO-V2-68～71 开发、PR #11）见 [SESSION_LOG](SESSION_LOG.md)、[STATUS](STATUS.md) 和[临床AI验证](testing/CLINICAL_AI_VALIDATION.md)。
+历史见 [SESSION_LOG](SESSION_LOG.md) 与 [STATUS 归档](archive/STATUS_2026-12-08.md)。
