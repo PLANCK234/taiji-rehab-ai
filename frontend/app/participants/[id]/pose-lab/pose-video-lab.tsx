@@ -25,6 +25,7 @@ import {
 import { sitToStandCandidates, type SitToStandResult } from "./sit-to-stand";
 import SitToStandComparison from "./sit-to-stand-comparison";
 import SitToStandTiming from "./sit-to-stand-timing";
+import PoseProcessingPanel from "./pose-processing-panel";
 
 import { createLandmarker, drawSkeleton, type PoseLandmarkerLike } from "./pose-rendering";
 
@@ -143,6 +144,7 @@ export default function PoseVideoLab() {
   const [videoVersion, setVideoVersion] = useState(0);
   const [durationSeconds, setDurationSeconds] = useState(0);
   const [frames, setFrames] = useState<PoseFrame[]>([]);
+  const [videoSize, setVideoSize] = useState({ width: 1280, height: 720 });
   const [summary, setSummary] = useState<PoseSummary | null>(null);
   const [sitToStand, setSitToStand] = useState<SitToStandResult | null>(null);
   const [progress, setProgress] = useState(0);
@@ -241,6 +243,7 @@ export default function PoseVideoLab() {
         .reduce((best, name) => nextSummary.jointAngleCoverage[name] > nextSummary.jointAngleCoverage[best] ? name : best);
       setAngleJoint(mostAvailableJoint);
       setFrames(nextFrames); setSummary(nextSummary);
+      setVideoSize({ width: video.videoWidth || 1280, height: video.videoHeight || 720 });
       video.currentTime = 0; setCurrentVideoTime(0);
       drawSkeleton(canvasRef.current!, video, nextFrames[0]);
       setMessage(`分析完成：${nextSummary.detectedFrames} / ${nextSummary.sampledFrames} 个采样时刻识别到人体。`);
@@ -566,6 +569,8 @@ export default function PoseVideoLab() {
         <button type="button" onClick={() => downloadText("pose-analysis.csv", poseAnalysisCsv(frames), "text/csv;charset=utf-8")}>导出 CSV</button>
         <button type="button" onClick={() => downloadText("pose-annotation-template.csv", poseAnnotationTemplateCsv(frames), "text/csv;charset=utf-8")}>导出人工标注模板</button>
       </div>
+      <PoseProcessingPanel frames={frames} width={videoSize.width} height={videoSize.height} sampleHz={SAMPLE_HZ}
+        onExport={(json) => downloadText("pose-processing-candidate.json", json, "application/json")} />
     </section> : null}
   </>;
 }
